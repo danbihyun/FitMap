@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model archive_users {
+  archive_id     BigInt    @id @default(autoincrement())
+  user_id        BigInt
+  email          String?   @db.VarChar(100)
+  password       String?   @db.VarChar(255)
+  username       String?   @db.VarChar(50)
+  gender         String?   @db.VarChar(10)
+  birth_date     DateTime? @db.Date
+  height         Decimal?  @db.Decimal(5, 2)
+  weight         Decimal?  @db.Decimal(5, 2)
+  goal           String?   @db.VarChar(100)
+  activity_level String?   @db.VarChar(20)
+  archived_at    DateTime? @default(now()) @db.Timestamp(0)
+  reason         String?   @default("DELETE") @db.VarChar(100)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model exercise_type {
+  type_id           Int                         @id @default(autoincrement())
+  type_name         String                      @unique(map: "type_name") @db.VarChar(50)
+  category          exercise_type_category?     @default(dbgenerated("기타"))
+  calorie_per_min   Int?                        @default(0)
+  description       String?                     @db.VarChar(200)
+  created_at        DateTime?                   @default(now()) @db.DateTime(0)
+  muscle_group      String?                     @db.VarChar(50)
+  difficulty        exercise_type_difficulty?
+  workout_type      exercise_type_workout_type?
+  recommend_history recommend_history[]
+  user_activity_log user_activity_log[]
+  user_preference   user_preference[]
+  workout_log       workout_log[]
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model facility {
+  facility_id BigInt        @id @default(autoincrement())
+  external_id String?       @db.VarChar(50)
+  name        String        @db.VarChar(100)
+  category    String?       @db.VarChar(50)
+  address     String?       @db.VarChar(200)
+  latitude    Decimal?      @db.Decimal(10, 6)
+  longitude   Decimal?      @db.Decimal(10, 6)
+  phone       String?       @db.VarChar(50)
+  open_time   String?       @db.VarChar(50)
+  close_time  String?       @db.VarChar(50)
+  managed_by  String?       @db.VarChar(100)
+  last_synced DateTime?     @default(now()) @db.DateTime(0)
+  is_active   Boolean?      @default(true)
+  workout_log workout_log[]
+
+  @@index([external_id], map: "idx_facility_external_id")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model goal {
+  goal_id               Int       @id @default(autoincrement())
+  user_id               Int
+  daily_target_min      Int?      @default(60)
+  daily_target_calories Int?      @default(400)
+  goal_start            DateTime? @default(dbgenerated("(curdate())")) @db.Date
+  goal_end              DateTime? @db.Date
+  created_at            DateTime? @default(now()) @db.DateTime(0)
+  users                 users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "goal_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model recommend_history {
+  rec_id        BigInt        @id @default(autoincrement())
+  user_id       Int
+  type_id       Int
+  score         Decimal?      @db.Decimal(4, 3)
+  created_at    DateTime?     @default(now()) @db.DateTime(0)
+  exercise_type exercise_type @relation(fields: [type_id], references: [type_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_rec_type")
+  users         users         @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_rec_user")
+
+  @@index([type_id], map: "fk_rec_type")
+  @@index([user_id, created_at], map: "idx_rec_user_time")
+}
+
+model system_log {
+  log_id       BigInt   @id @default(autoincrement())
+  category     String   @db.VarChar(50)
+  action       String   @db.VarChar(50)
+  target_table String   @db.VarChar(50)
+  target_id    BigInt?
+  details      Json?
+  created_at   DateTime @default(now()) @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model user_activity_log {
+  log_id        BigInt                   @id @default(autoincrement())
+  user_id       Int
+  type_id       Int?
+  action        user_activity_log_action
+  created_at    DateTime?                @default(now()) @db.DateTime(0)
+  exercise_type exercise_type?           @relation(fields: [type_id], references: [type_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_act_type")
+  users         users                    @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_act_user")
+
+  @@index([type_id], map: "fk_act_type")
+  @@index([user_id, created_at], map: "idx_act_user_time")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model user_audit {
+  audit_id     BigInt                 @id @default(autoincrement())
+  user_id      BigInt
+  change_type  user_audit_change_type
+  before_json  Json?
+  after_json   Json?
+  changed_cols String?                @db.VarChar(500)
+  changed_at   DateTime?              @default(now()) @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model user_preference {
+  user_id          Int
+  type_id          Int
+  preference_level Int?          @default(3) @db.TinyInt
+  created_at       DateTime?     @default(now()) @db.DateTime(0)
+  last_updated     DateTime?     @default(now()) @db.DateTime(0)
+  users            users         @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "user_preference_ibfk_1")
+  exercise_type    exercise_type @relation(fields: [type_id], references: [type_id], onDelete: Cascade, onUpdate: NoAction, map: "user_preference_ibfk_2")
+
+  @@id([user_id, type_id])
+  @@index([type_id], map: "type_id")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model user_preference_category {
+  user_id    Int
+  category   user_preference_category_category
+  score      Int?                              @default(0)
+  updated_at DateTime?                         @default(now()) @db.DateTime(0)
+  users      users                             @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "user_preference_category_ibfk_1")
+
+  @@id([user_id, category])
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model users {
+  user_id                  Int                        @id @default(autoincrement())
+  email                    String                     @unique(map: "email") @db.VarChar(20)
+  password                 String                     @db.VarChar(255)
+  username                 String?                    @db.VarChar(50)
+  gender                   users_gender?              @default(O)
+  birth_date               DateTime?                  @db.Date
+  height                   Decimal?                   @db.Decimal(5, 2)
+  weight                   Decimal?                   @db.Decimal(5, 2)
+  status                   users_status?              @default(ACTIVE)
+  created_at               DateTime?                  @default(now()) @db.DateTime(0)
+  updated_at               DateTime?                  @default(now()) @db.DateTime(0)
+  preferred_categories     String?                    @db.VarChar(255)
+  goal                     goal[]
+  recommend_history        recommend_history[]
+  user_activity_log        user_activity_log[]
+  user_preference          user_preference[]
+  user_preference_category user_preference_category[]
+  workout_log              workout_log[]
+  workout_summary          workout_summary[]
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model workout_log {
+  log_id        Int            @id @default(autoincrement())
+  user_id       Int
+  date          DateTime       @db.Date
+  start_time    DateTime?      @db.Time(0)
+  end_time      DateTime?      @db.Time(0)
+  duration_min  Int?
+  notes         String?        @db.Text
+  type_id       Int?
+  facility_id   BigInt?
+  created_at    DateTime?      @default(now()) @db.DateTime(0)
+  updated_at    DateTime?      @default(now()) @db.DateTime(0)
+  calories      Int?           @default(0)
+  facility      facility?      @relation(fields: [facility_id], references: [facility_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_workout_facility")
+  exercise_type exercise_type? @relation(fields: [type_id], references: [type_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_workout_type")
+  users         users          @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_workout_user")
+
+  @@index([facility_id], map: "fk_workoutlog_facility_id")
+  @@index([type_id], map: "fk_workoutlog_type_id")
+  @@index([user_id, date], map: "idx_workout_user_date")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model workout_summary {
+  summary_id         Int                   @id @default(autoincrement())
+  user_id            Int
+  date               DateTime              @db.Date
+  did_exercise       Boolean?              @default(false)
+  activity_summary   String?               @db.VarChar(200)
+  total_duration_min Int?                  @default(0)
+  calories_total     Int?                  @default(0)
+  goal_achieved      Boolean?              @default(false)
+  mood               workout_summary_mood? @default(dbgenerated("보통"))
+  created_at         DateTime?             @default(now()) @db.DateTime(0)
+  updated_at         DateTime?             @default(now()) @db.DateTime(0)
+  users              users                 @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_summary_user")
+
+  @@unique([user_id, date], map: "uk_summary_user_date")
+}
+
+enum user_preference_category_category {
+  CARDIO
+  STRENGTH
+  FLEX_YOGA
+  SPORTS
+  DAILY_ACTIVITY
+}
+
+enum exercise_type_category {
+  TEMP
+}
+
+enum user_audit_change_type {
+  INSERT
+  UPDATE
+  DELETE
+}
+
+enum user_activity_log_action {
+  view
+  log
+  like
+  bookmark
+}
+
+enum users_gender {
+  M
+  F
+  O
+}
+
+enum exercise_type_difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum exercise_type_workout_type {
+  CARDIO
+  STRENGTH
+  FLEX_YOGA
+  SPORTS
+  DAILY_ACTIVITY
+}
+
+enum users_status {
+  ACTIVE
+  INACTIVE
+}
+
+enum workout_summary_mood {
+  TEMP
+}
