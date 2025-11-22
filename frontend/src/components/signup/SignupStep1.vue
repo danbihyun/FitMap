@@ -28,7 +28,7 @@ const formatId = () => {
   form.email = form.email.toLowerCase()
 }
 
-// ⭐⭐⭐ 여기 아래가 API 연동 추가된 부분 (너가 수정한 핵심)
+// 백엔드 연동
 const validateId = () => {
   const id = form.email
 
@@ -92,6 +92,10 @@ const handleSubmit = async (e) => {
         email: form.email,
         password: form.password,
         username: form.username,
+        gender: form.gender,               // 추가
+        birth_date: form.birth_date,       // 추가
+        height: form.height,               // 추가
+        weight: form.weight,               // 추가
       }),
     })
 
@@ -104,7 +108,7 @@ const handleSubmit = async (e) => {
 
     alert("회원가입 성공!")
     console.log("서버응답:", data)
-    
+
   } catch (err) {
     console.error(err)
     alert("서버 연결 오류!")
@@ -129,8 +133,8 @@ const isNextDisabled = computed(() => {
     <div class="w-full min-w-[320px] max-w-[393px] min-h-screen bg-[#FDFDFD] px-6">
       <header class="pt-8 pb-4 flex items-center gap-2">
         <button type="button" class="w-6 h-6 flex items-center justify-center text-[#B0B0B0]">
-          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 18L9 12L15 6" />
           </svg>
         </button>
@@ -162,8 +166,7 @@ const isNextDisabled = computed(() => {
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border bg-white flex items-center pl-[35px] pr-6">
-            <input v-model="form.email" @input="formatId" @blur="validateId"
-              placeholder="* 아이디"
+            <input v-model="form.email" @input="formatId" @blur="validateId" placeholder="* 아이디"
               class="w-full outline-none bg-transparent text-[16px]" />
           </div>
           <p v-if="errors.email" class="absolute left-[35px] bottom-1 text-[11px] text-[#E53935]">
@@ -175,12 +178,10 @@ const isNextDisabled = computed(() => {
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border bg-white flex items-center pl-[35px] pr-6">
-            <input v-model="form.password" :type="showPassword ? 'text' : 'password'"
-              @blur="validatePassword" placeholder="* 비밀번호"
-              class="w-full bg-transparent outline-none text-[16px]" />
+            <input v-model="form.password" :type="showPassword ? 'text' : 'password'" @blur="validatePassword"
+              placeholder="* 비밀번호" class="w-full bg-transparent outline-none text-[16px]" />
 
-            <button type="button" class="ml-2 w-6 h-6 text-[#C4C4C4]"
-              @click="showPassword = !showPassword">
+            <button type="button" class="ml-2 w-6 h-6 text-[#C4C4C4]" @click="showPassword = !showPassword">
               <i v-if="showPassword" class="fa-solid fa-eye text-[18px]"></i>
               <i v-else class="fa-solid fa-eye-slash text-[18px]"></i>
             </button>
@@ -195,20 +196,16 @@ const isNextDisabled = computed(() => {
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border bg-white flex items-center pl-[35px] pr-6">
-            <input v-model="form.password_ok" :type="showPasswordOk ? 'text' : 'password'"
-              @blur="validatePasswordOk"
-              placeholder="* 비밀번호 확인"
-              class="w-full bg-transparent outline-none text-[16px]" />
+            <input v-model="form.password_ok" :type="showPasswordOk ? 'text' : 'password'" @blur="validatePasswordOk"
+              placeholder="* 비밀번호 확인" class="w-full bg-transparent outline-none text-[16px]" />
 
-            <button type="button" class="ml-2 w-6 h-6 text-[#C4C4C4]"
-              @click="showPasswordOk = !showPasswordOk">
+            <button type="button" class="ml-2 w-6 h-6 text-[#C4C4C4]" @click="showPasswordOk = !showPasswordOk">
               <i v-if="showPasswordOk" class="fa-solid fa-eye text-[18px]"></i>
               <i v-else class="fa-solid fa-eye-slash text-[18px]"></i>
             </button>
           </div>
 
-          <p v-if="errors.password_ok"
-            class="absolute left-[35px] bottom-1 text-[11px] text-[#E53935]">
+          <p v-if="errors.password_ok" class="absolute left-[35px] bottom-1 text-[11px] text-[#E53935]">
             {{ errors.password_ok }}
           </p>
         </div>
@@ -216,18 +213,16 @@ const isNextDisabled = computed(() => {
         <!-- 성별 -->
         <div class="w-full max-w-[333px] mx-auto flex gap-[9px]">
           <button type="button" @click="form.gender = form.gender === 'male' ? '' : 'male'"
-            class="flex-1 h-[60px] rounded-[20px] border text-[16px]"
-            :class="form.gender === 'male'
-                ? 'bg-[#89D5C9] text-white border-[#89D5C9]'
-                : 'bg-white text-[#C4C4C4] border-[#C4C4C4]'">
+            class="flex-1 h-[60px] rounded-[20px] border text-[16px]" :class="form.gender === 'male'
+              ? 'bg-[#89D5C9] text-white border-[#89D5C9]'
+              : 'bg-white text-[#C4C4C4] border-[#C4C4C4]'">
             남성
           </button>
 
           <button type="button" @click="form.gender = form.gender === 'female' ? '' : 'female'"
-            class="flex-1 h-[60px] rounded-[20px] border text-[16px]"
-            :class="form.gender === 'female'
-                ? 'bg-[#89D5C9] text-white border-[#89D5C9]'
-                : 'bg-white text-[#C4C4C4] border-[#C4C4C4]'">
+            class="flex-1 h-[60px] rounded-[20px] border text-[16px]" :class="form.gender === 'female'
+              ? 'bg-[#89D5C9] text-white border-[#89D5C9]'
+              : 'bg-white text-[#C4C4C4] border-[#C4C4C4]'">
             여성
           </button>
         </div>
@@ -245,8 +240,7 @@ const isNextDisabled = computed(() => {
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
-            <input v-model="form.height" type="number" min="0"
-              placeholder="키"
+            <input v-model="form.height" type="number" min="0" placeholder="키"
               class="w-full outline-none bg-transparent text-[16px]" />
           </div>
         </div>
@@ -255,16 +249,14 @@ const isNextDisabled = computed(() => {
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
-            <input v-model="form.weight" type="number" min="0"
-              placeholder="몸무게"
+            <input v-model="form.weight" type="number" min="0" placeholder="몸무게"
               class="w-full outline-none bg-transparent text-[16px]" />
           </div>
         </div>
 
         <!-- 다음 버튼 -->
         <div class="pt-4">
-          <button type="submit"
-            class="w-full max-w-[333px] h-[60px] mx-auto block rounded-[20px]
+          <button type="submit" class="w-full max-w-[333px] h-[60px] mx-auto block rounded-[20px]
             text-[18px] bg-[#89D5C9] text-white">
             다음
           </button>
