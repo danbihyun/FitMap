@@ -102,7 +102,7 @@ const handleLogin = async () => {
 
 // ⭐ 회원가입 이동
 const goSignup = () => {
-  router.push("/") // 너네 앱 기준: '/' = 회원가입
+  router.push("/signup") // 너네 앱 기준: '/' = 회원가입
 }
 </script>
 
