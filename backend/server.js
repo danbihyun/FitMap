@@ -5,7 +5,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 // 라우터
-import authRoutes from "./src/auth.js";
+import authRoutes from "./src/routes/auth.js";
 import weatherRouter from "./src/routes/weather.js";
 import facilitiesRouter from "./src/routes/facilities.js";
 
