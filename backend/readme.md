@@ -33,26 +33,32 @@ Node.js + Express + Prisma + MySQL(Railway)를 사용해서 실제 서비스 환
 
 ## 📁 폴더 구조 & 각 파일 역할
 
-현재 `server/` 기준 구조:
+현재 `backend/` 기준 구조:
 
 ```bash
-server/
+backend/
 ├── prisma/
 │   └── schema.prisma          # DB 구조(모델) 정의 파일 (Prisma용)
 ├── src/
-│   ├── auth.js                # 회원가입/로그인/내 정보 조회 라우터
-│   ├── prismaClient.js        # Prisma 클라이언트 생성/공유
-│   └── middleware/
-│       └── authMiddleware.js  # JWT 인증 미들웨어
-├── .env                       # DB URL, JWT_SECRET 등 환경변수
-├── package.json               # 프로젝트 설정, 스크립트, 의존성
+│   ├── controllers/           # 컨트롤러 (비즈니스 로직)
+│   │   └── authController.js  # 인증 관련 컨트롤러
+│   ├── middleware/           # 미들웨어
+│   │   └── authMiddleware.js  # JWT 인증 미들웨어
+│   ├── routes/               # 라우터 (API 엔드포인트)
+│   │   ├── auth.js           # 인증 라우터
+│   │   ├── weather.js         # 날씨 API 라우터
+│   │   └── facilities.js      # 시설 API 라우터
+│   └── prismaClient.js       # Prisma 클라이언트 생성/공유
+├── public/                   # 정적 파일 (프론트엔드 빌드 결과물)
+├── .env                      # DB URL, JWT_SECRET 등 환경변수
+├── package.json              # 프로젝트 설정, 스크립트, 의존성
 ├── package-lock.json
-└── server.js                  # Express 앱 초기화 & 라우트 연결
+└── server.js                 # Express 앱 초기화 & 라우트 연결
 ```
 
 ---
 
-### 🔹 `server/server.js` – 서버 시작점 (Entry Point)
+### 🔹 `backend/server.js` – 서버 시작점 (Entry Point)
 
 역할:
 
@@ -68,7 +74,7 @@ server/
 
 ---
 
-### 🔹 `server/src/prismaClient.js` – Prisma 클라이언트
+### 🔹 `backend/src/prismaClient.js` – Prisma 클라이언트
 
 역할:
 
@@ -86,7 +92,7 @@ import prisma from "./prismaClient.js";
 
 ---
 
-### 🔹 `server/prisma/schema.prisma` – DB 모델 정의
+### 🔹 `backend/prisma/schema.prisma` – DB 모델 정의
 
 역할:
 
@@ -106,26 +112,21 @@ Prisma는 이 파일을 기준으로:
 
 ---
 
-### 🔹 `server/src/auth.js` – 인증 관련 라우트 (회원가입/로그인/내 정보)
+### 🔹 `backend/src/routes/auth.js` – 인증 관련 라우트 (회원가입/로그인)
 
 역할:
 
 - `express.Router()`를 사용해 `/auth` 하위 라우트를 정의
-- **회원가입**: `POST /auth/register`
-- **로그인**: `POST /auth/login`
-- **내 정보 조회**: `GET /auth/me` (JWT 필요)
+- **회원가입**: `POST /auth/register` → `controllers/authController.js`의 `register` 함수
+- **로그인**: `POST /auth/login` → `controllers/authController.js`의 `login` 함수
 
-내부에서 하는 일:
-
-- `prisma.users`를 이용해 DB에서 유저 조회/생성
-- `bcrypt.hash()`로 비밀번호 암호화해서 저장
-- `bcrypt.compare()`로 비밀번호 검사
-- `jwt.sign()`으로 로그인 성공 시 토큰 발급
-- `authMiddleware`를 통해 토큰 검증 후 `req.user.userId` 사용
+구조:
+- 라우터는 요청을 받아서 적절한 컨트롤러 함수로 위임
+- 실제 비즈니스 로직은 `controllers/authController.js`에 구현
 
 ---
 
-### 🔹 `server/src/middleware/authMiddleware.js` – JWT 인증 미들웨어
+### 🔹 `backend/src/middleware/authMiddleware.js` – JWT 인증 미들웨어
 
 역할:
 
@@ -213,7 +214,7 @@ npm run dev
 
 ## 🔐 환경 변수 설정 (.env)
 
-`server/.env` 파일을 만들고, DB와 JWT 키를 설정합니다.
+`backend/.env` 파일을 만들고, DB와 JWT 키를 설정합니다.
 
 ```env
 DATABASE_URL="mysql://USER:PASSWORD@HOST:PORT/railway"
