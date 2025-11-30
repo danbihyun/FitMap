@@ -231,3 +231,4 @@ pip install -r requirements.txt
 - 백엔드는 Prisma ORM을 사용하고, Python 서버는 PyMySQL을 직접 사용합니다
 - 두 서버가 같은 데이터베이스를 공유하므로 데이터 일관성이 유지됩니다
 
+
