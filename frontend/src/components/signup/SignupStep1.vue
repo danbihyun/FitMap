@@ -1,5 +1,8 @@
 <script setup>
 import { reactive, computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 const form = reactive({
   username: '',
@@ -106,8 +109,11 @@ const handleSubmit = async (e) => {
       return
     }
 
-    alert("회원가입 성공!")
-    console.log("서버응답:", data)
+    // 회원가입 성공 시 완료 페이지로 이동 (username 전달)
+    router.push({
+      path: '/signup/ok',
+      query: { username: form.username || form.email }
+    })
 
   } catch (err) {
     console.error(err)

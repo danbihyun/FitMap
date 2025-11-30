@@ -45,22 +45,20 @@
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router'
-
-const props = defineProps({
-  // {{ username }} 부분
-  username: {
-    type: String,
-    default: '홍길동',
-  },
-})
+import { useRouter, useRoute } from 'vue-router'
+import { computed } from 'vue'
 
 const router = useRouter()
+const route = useRoute()
+
+// URL 쿼리에서 username 가져오기, 없으면 기본값
+const username = computed(() => {
+  return route.query.username || '회원'
+})
 
 const handleStart = () => {
-  // TODO: 실제 연결할 페이지로 수정하기
-  // 예: router.push('/home')
-  console.log('시작하기 클릭!')
+  // 로그인 화면으로 이동
+  router.push('/')
 }
 </script>
 

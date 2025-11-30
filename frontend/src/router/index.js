@@ -4,6 +4,12 @@ import SignupStep1 from '../components/signup/SignupStep1.vue'
 import SignupOk from '../components/signup/SignupOk.vue'
 import LoginView from '../views/LoginView.vue'
 import DashboardView from '../views/DashboardView.vue'
+import Chatbot from '../views/Chatbot.vue'
+import ExerciseList from '../views/ExerciseList.vue'
+import Stretching from '../views/Stretching.vue'
+import Records from '../views/Records.vue'
+import Stats from '../views/Stats.vue'
+import Profile from '../views/Profile.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -35,6 +41,38 @@ const router = createRouter({
       path: '/dashboard',
       name: 'dashboard',
       component: DashboardView,
+    },
+
+    // ⭐ 챗봇 관련 라우트
+    {
+      path: '/chatbot',
+      name: 'Chatbot',
+      component: Chatbot,
+    },
+    {
+      path: '/exercise',
+      name: 'ExerciseList',
+      component: ExerciseList,
+    },
+    {
+      path: '/stretch',
+      name: 'Stretching',
+      component: Stretching,
+    },
+    {
+      path: '/records',
+      name: 'Records',
+      component: Records,
+    },
+    {
+      path: '/stats',
+      name: 'Stats',
+      component: Stats,
+    },
+    {
+      path: '/profile',
+      name: 'Profile',
+      component: Profile,
     }
   ],
 })

@@ -6,6 +6,10 @@ import { fileURLToPath } from "url";
 import authRoutes from "./routes/auth.js";
 import weatherRouter from "./routes/weather.js";
 import facilitiesRouter from "./routes/facilities.js";
+import chatRouter from "./routes/chat.js";
+import exerciseRouter from "./routes/exercise.js";
+import stretchRouter from "./routes/stretch.js";
+import musicRouter from "./routes/music.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 const app = express();
@@ -22,6 +26,10 @@ app.use(express.static(publicDir));
 app.use("/auth", authRoutes);
 app.use("/weather", weatherRouter);
 app.use("/facilities", facilitiesRouter);
+app.use("/api/chat", chatRouter);
+app.use("/api/exercise", exerciseRouter);
+app.use("/api/stretch", stretchRouter);
+app.use("/api/music", musicRouter);
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(publicDir, "index.html"));
