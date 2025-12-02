@@ -4,16 +4,22 @@
   "private": true,
   "scripts": {
     "start": "concurrently -n python,backend,frontend -c blue,green,yellow \"npm run start:python\" \"npm run start:backend\" \"npm run start:frontend\"",
-    "start:python": "cd fitmap_ai && python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload",
+
+    "start:python": "python -m uvicorn fitmap_ai.main:app --host 0.0.0.0 --port 8000 --reload",
     "start:backend": "cd backend && npm install && npm start",
     "start:frontend": "cd frontend && npm install && npm run dev",
+
     "dev": "concurrently -n python,backend,frontend -c blue,green,yellow \"npm run dev:python\" \"npm run dev:backend\" \"npm run dev:frontend\"",
-    "dev:python": "cd fitmap_ai && python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload",
-    "dev:frontend": "cd frontend && npm run dev",
+
+    "dev:python": "python -m uvicorn fitmap_ai.main:app --host 0.0.0.0 --port 8000 --reload",
     "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+
     "build": "npm run build:frontend && npm run copy:dist",
     "build:frontend": "cd frontend && npm install && npm run build",
+
     "copy:dist": "xcopy \"frontend\\dist\" \"backend\\public\" /E /H /C /I /Y",
+
     "install:all": "cd backend && npm install && cd ../frontend && npm install",
     "install:python": "cd fitmap_ai && pip install -r requirements.txt"
   },
