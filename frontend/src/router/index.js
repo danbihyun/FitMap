@@ -11,6 +11,9 @@ import Records from '../views/Records.vue'
 import Stats from '../views/Stats.vue'
 import Profile from '../views/Profile.vue'
 
+// ⭐ 지도 페이지 import
+import FacilityMap from '../views/FacilityMap.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
 
@@ -36,19 +39,20 @@ const router = createRouter({
       component: SignupOk,
     },
 
-    // ⭐ 로그인 성공 테스트용 페이지
+    // ⭐ 로그인 성공 테스트
     {
       path: '/dashboard',
       name: 'dashboard',
       component: DashboardView,
     },
 
-    // ⭐ 챗봇 관련 라우트
+    // ⭐ 챗봇
     {
       path: '/chatbot',
       name: 'Chatbot',
       component: Chatbot,
     },
+
     {
       path: '/exercise',
       name: 'ExerciseList',
@@ -73,7 +77,14 @@ const router = createRouter({
       path: '/profile',
       name: 'Profile',
       component: Profile,
-    }
+    },
+
+    // ⭐ 여기 추가된 부분! 지도 페이지
+    {
+      path: '/map',
+      name: 'FacilityMap',
+      component: FacilityMap,
+    },
   ],
 })
 

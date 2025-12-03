@@ -1,0 +1,140 @@
+/* src/assets/css/facilityMap.css */
+.mobile-container {
+  max-width: 430px;    /* 아이폰 14 프로 기준 */
+  margin: 0 auto;
+  background: #f5f5f5;
+  min-height: 100vh;
+  position: relative;
+}
+
+
+.facility-map-page {
+  position: relative;
+  height: 100vh;
+  background: #F5F8F9;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------- 상단 검색바 ---------------- */
+.top-bar {
+  padding: 14px 18px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-box {
+  flex: 1;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid #D9E3EA;
+  background: white;
+  font-size: 13px;
+}
+
+.top-menu-btn {
+  width: 34px;
+  height: 34px;
+  background: #89D5C9;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.menu-dot {
+  width: 12px;
+  height: 2px;
+  background: white;
+  border-radius: 99px;
+}
+
+/* ---------------- 지도 영역 ---------------- */
+.map-area {
+  flex: 1;
+  position: relative;
+}
+
+.map-container {
+  width: 100%;
+  height: 100%;
+  background: #EAF2F5;
+}
+
+/* 위치 버튼 */
+.loc-btn {
+  position: absolute;
+  right: 20px;
+  bottom: 140px;
+  background: #ffffff;
+  border-radius: 50%;
+  border: none;
+  padding: 10px 12px;
+  font-size: 18px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+/* ---------------- 하단 시트 ---------------- */
+.bottom-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border-radius: 20px 20px 0 0;
+  padding-bottom: 20px;
+  box-shadow: 0 -6px 20px rgba(0,0,0,0.15);
+  transition: bottom .25s ease;
+}
+
+.sheet-header {
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.handle {
+  width: 44px;
+  height: 5px;
+  background: #D0D7DD;
+  border-radius: 99px;
+}
+
+/* 시설 정보 */
+.facility-main {
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.facility-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.facility-addr {
+  font-size: 12px;
+  color: #6b7a89;
+}
+
+.star {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: #D0D7DD;
+}
+
+.star.active {
+  color: #FFCC00;
+}
+
+/* 바텀네비랑 자연스럽게 */
+.facility-map-page :deep(.bottom-nav) {
+  background: #89D5C9;
+}

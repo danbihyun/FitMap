@@ -12,8 +12,10 @@ import stretchRouter from "./routes/stretch.js";
 import musicRouter from "./routes/music.js";
 import errorHandler from "./middleware/errorHandler.js";
 
+
 const app = express();
 
+app.use('/api/facilities', facilitiesRouter)
 app.use(cors());
 app.use(express.json());
 
@@ -25,7 +27,7 @@ app.use(express.static(publicDir));
 
 app.use("/auth", authRoutes);
 app.use("/weather", weatherRouter);
-app.use("/facilities", facilitiesRouter);
+app.use("/api/facilities", facilitiesRouter);
 app.use("/api/chat", chatRouter);
 app.use("/api/exercise", exerciseRouter);
 app.use("/api/stretch", stretchRouter);
