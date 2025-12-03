@@ -79,7 +79,7 @@ const router = createRouter({
       component: Profile,
     },
 
-    // ⭐ 여기 추가된 부분! 지도 페이지
+    // ⭐ 지도 페이지 (반드시 name은 'FacilityMap' 유지)
     {
       path: '/map',
       name: 'FacilityMap',

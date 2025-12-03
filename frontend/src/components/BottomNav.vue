@@ -1,29 +1,54 @@
 <!-- src/components/BottomNav.vue -->
 <template>
   <nav class="bottom-nav">
-    <div class="nav-item" @click="go('/')">
-      <img :src="current === 'home' ? houseFill : house" class="icon"/>
-      홈
+    <!-- 홈 -->
+    <div
+      class="nav-item"
+      :class="{ active: isActive('dashboard') }"
+      @click="navigateTo('/dashboard')"
+      title="홈"
+    >
+      <img :src="isActive('dashboard') ? houseFill : house" class="icon" alt="홈" />
+      <span class="nav-label">홈</span>
     </div>
 
-    <div class="nav-item" @click="go('/calendar')">
-      <img :src="current === 'calendar' ? calendarFill : calendar" class="icon"/>
-      달력
+    <!-- 기록 -->
+    <div
+      class="nav-item"
+      :class="{ active: isActive('Records') }"
+      @click="navigateTo('/records')"
+      title="기록"
+    >
+      <img :src="isActive('Records') ? calendarFill : calendar" class="icon" alt="기록" />
+      <span class="nav-label">기록</span>
     </div>
 
-    <div class="nav-item" @click="go('/chatbot')">
-      <img :src="current === 'chatbot' ? chatFill : chat" class="icon"/>
-      챗봇
+    <!-- 챗봇 -->
+    <div
+      class="nav-item"
+      :class="{ active: isActive('Chatbot') }"
+      @click="navigateTo('/chatbot')"
+      title="챗봇"
+    >
+      <img :src="isActive('Chatbot') ? chatFill : chat" class="icon" alt="챗봇" />
+      <span class="nav-label">챗봇</span>
     </div>
 
-    <div class="nav-item" @click="go('/profile')">
-      <img :src="current === 'profile' ? userFill : user" class="icon"/>
-      마이
+    <!-- 마이페이지 -->
+    <div
+      class="nav-item"
+      :class="{ active: isActive('Profile') }"
+      @click="navigateTo('/profile')"
+      title="프로필"
+    >
+      <img :src="isActive('Profile') ? userFill : user" class="icon" alt="프로필" />
+      <span class="nav-label">마이</span>
     </div>
   </nav>
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import house from '@/assets/icons/house.svg'
@@ -38,37 +63,19 @@ import userFill from '@/assets/icons/user-circle-fill.svg'
 const route = useRoute()
 const router = useRouter()
 
-const current = route.name
+const currentRouteName = computed(() => route.name)
 
-function go(path) {
-  router.push(path)
+function isActive(routeName) {
+  return currentRouteName.value === routeName
+}
+
+function navigateTo(path) {
+  if (route.path !== path) {
+    router.push(path)
+  }
 }
 </script>
 
 <style scoped>
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 80px;
-  background: #89D5C9;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  box-shadow: 0 -4px 14px rgba(0,0,0,0.15);
-}
-
-.nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 11px;
-  color: white;
-}
-
-.icon {
-  width: 30px;
-  height: 30px;
-}
+@import '@/assets/css/bottomNav.css';
 </style>

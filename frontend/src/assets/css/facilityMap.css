@@ -1,0 +1,382 @@
+/* ==============================================
+   FacilityMap.vue - 스타일 분리 파일
+   피그마 디자인 기준: 393×852 (아이폰)
+   ============================================== */
+
+:root {
+  --primary-color: #A8E0D0;
+  --primary-dark: #89D5C9;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b7a89;
+  --border-light: #D9E3EA;
+  --bg-light: #f5f5f5;
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 3px 8px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.15);
+  --nav-height: 78px;
+}
+
+/* 모바일 컨테이너 - 피그마 비율 유지 */
+.mobile-container {
+  max-width: 430px;
+  margin: 0 auto;
+  background: #f5f5f5;
+  min-height: 100vh;
+  position: relative;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+}
+
+/* ===================== 페이지 레이아웃 ===================== */
+.facility-map-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #F5F8F9;
+  overflow: hidden;
+}
+
+/* ===================== 상단 검색바 ===================== */
+.top-bar {
+  padding: 14px 18px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.search-box {
+  flex: 1;
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  background: white;
+  font-size: 13px;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+}
+
+.search-box input::placeholder {
+  color: #999;
+}
+
+.search-box input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(168, 224, 208, 0.1);
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+}
+
+.search-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-top: -2px;
+}
+
+.suggestion-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  font-size: 13px;
+  color: #333;
+}
+
+.suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.suggestion-item:hover {
+  background: #f5f5f5;
+}
+
+.suggestion-item:active {
+  background: #efefef;
+}
+
+.suggestion-text {
+  display: block;
+  font-size: 13px;
+  color: #333;
+}
+
+.suggestion-address {
+  display: block;
+  font-size: 11px;
+  color: #999;
+  margin-top: 2px;
+}
+.top-menu-btn {
+  width: 34px;
+  height: 34px;
+  background: var(--primary-dark);
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.top-menu-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.menu-dot {
+  width: 12px;
+  height: 2px;
+  background: white;
+  border-radius: 99px;
+}
+
+/* ===================== 지도 영역 ===================== */
+.map-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.map-container {
+  width: 100%;
+  height: 100%;
+  background: #EAF2F5;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* 위치 버튼 - 반응형 위치 조정 */
+.loc-btn {
+  position: absolute;
+  right: 20px;
+  bottom: 100px;
+  background: white;
+  border-radius: 50%;
+  border: none;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 15;
+}
+
+.loc-btn:active {
+  transform: scale(0.9);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ===================== 하단 시트 ===================== */
+.bottom-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: white;
+  border-radius: 22px 22px 0 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 20;
+  will-change: transform;
+}
+
+/* 하단 시트 - 닫혀있을 상태 */
+.bottom-sheet[data-closed="true"] {
+  transform: translateY(calc(100% - 60px));
+}
+
+/* 하단 시트 - 열려있을 상태 */
+.bottom-sheet[data-closed="false"] {
+  transform: translateY(0);
+}
+
+.sheet-header {
+  padding: 16px 12px;
+  display: flex;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+
+.sheet-header:active {
+  background: #f9f9f9;
+  cursor: grabbing;
+}
+
+.handle {
+  width: 44px;
+  height: 5px;
+  background: #D0D7DD;
+  border-radius: 99px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* 시설 정보 섹션 */
+.facility-main {
+  padding: 16px 20px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.facility-main > div {
+  flex: 1;
+}
+
+.facility-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+  margin: 0 0 8px 0;
+}
+
+.facility-addr {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.facility-category {
+  font-size: 11px;
+  color: #999;
+  margin: 4px 0 0 0;
+}
+
+.facility-gu {
+  font-size: 11px;
+  color: #999;
+  margin: 2px 0 0 0;
+}
+
+/* 즐겨찾기 버튼 */
+.star {
+  background: none;
+  border: none;
+  font-size: 28px;
+  color: #D0D7DD;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.star:active {
+  transform: scale(1.15);
+}
+
+.star.active {
+  color: #FFD700;
+  filter: drop-shadow(0 2px 4px rgba(255, 215, 0, 0.4));
+}
+
+/* 시트 제목 및 부제목 */
+.sheet-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  padding: 16px 20px 0;
+  margin: 0 0 8px 0;
+}
+
+.sheet-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 0 20px;
+  margin: 0 0 16px 0;
+}
+
+/* 즐겨찾기 목록 */
+.favorites-list {
+  padding: 0 12px 20px;
+}
+
+.favorite-item {
+  padding: 12px 12px;
+  margin-bottom: 8px;
+  background: #f9f9f9;
+  border-radius: 12px;
+  border-left: 4px solid var(--primary-color);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.favorite-item:active {
+  background: #f0f0f0;
+  transform: translateX(4px);
+}
+
+.favorite-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.favorite-addr {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* 빈 상태 메시지 */
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* ===================== 반응형 ===================== */
+@media (max-width: 430px) {
+  .mobile-container {
+    max-width: 100%;
+    box-shadow: none;
+  }
+}
+
+/* Safe Area 대응 (iOS notch) */
+@supports (padding: max(0px)) {
+  .bottom-sheet {
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+}

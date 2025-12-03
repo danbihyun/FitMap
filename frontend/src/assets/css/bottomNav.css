@@ -1,0 +1,117 @@
+/* ==============================================
+   BottomNav.vue - 하단 네비게이션 바 스타일
+   피그마 디자인 기준: 색상 #A8E0D0, 높이 78px, 곡률 22px
+   ============================================== */
+
+.bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 78px;
+  background: #A8E0D0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  border-radius: 22px 22px 0 0;
+  z-index: 100;
+}
+
+/* Safe Area 대응 (iOS notch) */
+@supports (padding: max(0px)) {
+  .bottom-nav {
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+}
+
+/* 네비게이션 아이템 */
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 12px;
+  border-radius: 8px;
+  user-select: none;
+  position: relative;
+}
+
+.nav-item:active {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(0.95);
+}
+
+/* 아이콘 */
+.icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 활성화 상태 */
+.nav-item.active {
+  font-weight: 700;
+}
+
+.nav-item.active .icon {
+  transform: scale(1.1);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+}
+
+/* 텍스트 라벨 - 숨김 */
+.nav-label {
+  display: none;
+}
+
+/* 리플 효과 (선택적) */
+.nav-item::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ===================== 반응형 ===================== */
+@media (max-width: 430px) {
+  .bottom-nav {
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+/* 다크 모드 대응 (선택적) */
+@media (prefers-color-scheme: dark) {
+  .bottom-nav {
+    background: linear-gradient(135deg, rgba(168, 224, 208, 0.9) 0%, rgba(158, 214, 199, 0.9) 100%);
+  }
+}
+
+/* 터치 피드백 */
+.nav-item:touch {
+  opacity: 0.8;
+}
+
+@supports (hover: hover) {
+  .nav-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}

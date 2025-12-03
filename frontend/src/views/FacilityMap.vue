@@ -1,214 +1,907 @@
-<!-- src/views/FacilityMap.vue -->
+<template>
+  <div class="facility-map-page">
+    <!-- 지도 컨테이너 -->
+    <div class="map-area">
+      <div class="map-container" ref="mapContainer"></div>
+
+      <!-- 현위치 마커 -->
+      <div v-if="userLocation" class="user-location-marker" :style="userLocationStyle">
+        <div class="user-location-dot"></div>
+      </div>
+
+      <!-- 상단 검색바 (고정) -->
+      <div class="top-bar">
+        <!-- 뒤로가기 버튼 -->
+        <button class="back-btn" @click="goBack" title="뒤로가기">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g>
+              <path d="M7 6L14 12L7 18" stroke="#999" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="8" y1="12" x2="17" y2="12" stroke="#999" stroke-width="2.8" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </button>
+
+        <div class="search-box">
+          <input
+            v-model="searchKeyword"
+            placeholder="시설명 또는 주소 검색"
+            @keyup="handleSearchInput"
+            @keyup.enter="triggerSearch"
+            @blur="closeSearchSuggestions"
+          />
+          
+          <!-- 검색 자동완성 드롭다운 -->
+          <div v-if="showSearchSuggestions && searchSuggestions.length > 0" class="search-suggestions">
+            <div
+              v-for="(suggestion, idx) in searchSuggestions"
+              :key="idx"
+              class="suggestion-item"
+              @click="selectSuggestion(suggestion)"
+            >
+              <span class="suggestion-text">{{ suggestion.name }}</span>
+              <span v-if="suggestion.address && suggestion.address !== suggestion.name" class="suggestion-address">{{ suggestion.address }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 메뉴 버튼 (토글: 목록보기/지도보기) -->
+        <button class="top-menu-btn" @click="toggleViewMode" title="목록보기">
+          <div class="menu-dot"></div>
+          <div class="menu-dot"></div>
+          <div class="menu-dot"></div>
+        </button>
+      </div>
+
+      <!-- 내 위치 버튼 -->
+      <button class="loc-btn" @click="goToMyLocation" title="내 위치">📍</button>
+    </div>
+
+    <!-- 하단 상세정보 시트 (지도 모드) -->
+    <div v-if="viewMode === 'map'" class="bottom-sheet" :data-closed="!isSheetOpen" @touchstart="handleSheetTouchStart" @touchmove="handleSheetTouchMove" @touchend="handleSheetTouchEnd">
+      <div class="sheet-header" @click="toggleSheet">
+        <div class="handle"></div>
+      </div>
+
+      <div class="sheet-content">
+        <!-- 즐겨찾기 리스트 (기본 표시) -->
+        <div v-if="!selectedFacility" class="favorites-section">
+          <div class="sheet-title">📌 저장된 시설</div>
+          <div class="sheet-sub">별(★) 누르면 즐겨찾기 등록됩니다</div>
+
+          <div v-if="favoriteList.length === 0" class="empty">
+            아직 즐겨찾기한 시설이 없어요
+          </div>
+
+          <div v-else class="favorites-list">
+            <div
+              v-for="fac in favoriteList"
+              :key="fac.id"
+              class="favorite-item"
+              @click="selectFacility(fac)"
+            >
+              <div class="favorite-name">{{ fac.name }}</div>
+              <div class="favorite-addr">{{ fac.addr }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 시설 상세정보 -->
+        <div v-else class="facility-detail">
+          <div class="facility-main">
+            <div class="facility-info">
+              <div class="facility-name">{{ selectedFacility.name }}</div>
+              <div class="facility-addr">{{ selectedFacility.addr }}</div>
+              <div v-if="selectedFacility.gu" class="facility-gu">{{ selectedFacility.gu }}</div>
+              <div v-if="selectedFacility.category" class="facility-category">{{ selectedFacility.category }}</div>
+            </div>
+
+            <button
+              class="star"
+              :class="{ active: isFavorite(selectedFacility.id) }"
+              @click="toggleFavorite(selectedFacility.id)"
+            >
+              ★
+            </button>
+          </div>
+
+          <div v-if="selectedFacility.tel" class="facility-extra">
+            <div class="extra-label">📞</div>
+            <div class="extra-value">{{ selectedFacility.tel }}</div>
+          </div>
+
+          <button class="btn-close" @click="selectedFacility = null">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 목록보기 모드 -->
+    <div v-else class="list-view">
+      <div class="list-header">
+        <button class="back-btn" @click="toggleViewMode" title="지도로 돌아가기">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g>
+              <path d="M7 6L14 12L7 18" stroke="#999" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="8" y1="12" x2="17" y2="12" stroke="#999" stroke-width="2.8" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <div class="list-title-section">
+        <div class="list-title">마커된 시설 ({{ favoriteList.length }})</div>
+        <div class="list-sub">저장한 시설 목록</div>
+      </div>
+
+      <div class="facilities-list">
+        <div v-if="favoriteList.length === 0" class="empty-list">
+          저장된 시설이 없습니다
+        </div>
+
+        <div
+          v-for="fac in favoriteList"
+          :key="fac.id"
+          class="facility-card"
+          @click="selectFacilityFromList(fac)"
+        >
+          <div class="card-header">
+            <div class="card-name">{{ fac.name }}</div>
+            <button
+              class="card-star"
+              :class="{ active: isFavorite(fac.id) }"
+              @click.stop="toggleFavorite(fac.id)"
+            >
+              ★
+            </button>
+          </div>
+          <div class="card-addr">{{ fac.addr }}</div>
+          <div class="card-gu">{{ fac.gu }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <BottomNav />
+  </div>
+</template>
+
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import axios from 'axios'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 import BottomNav from '@/components/BottomNav.vue'
 
-// --------------------- 상태 ---------------------
+const router = useRouter()
+
+// ==================== 상태 ====================
 const mapContainer = ref(null)
 const map = ref(null)
+const viewMode = ref('map') // 'map' | 'list'
 
+// 시설 데이터
 const allFacilities = ref([])
 const visibleFacilities = ref([])
 const selectedFacility = ref(null)
 
-const searchKeyword = ref("헬스장")
+// UI 상태
+const searchKeyword = ref('헬스장')
 const isSheetOpen = ref(true)
-const mode = ref("detail")
+const favoriteIds = ref(JSON.parse(localStorage.getItem('favoriteFacilityIds') || '[]'))
 
-const kakaoPlaceMarkers = []
-const facilityMarkers = []
+// 마커 관리
+const kakaoPlaceMarkers = ref([])
+const publicDataMarkers = ref([])
 
-const favoriteIds = ref(JSON.parse(localStorage.getItem("favoriteFacilityIds") || "[]"))
+// GPS 및 드래그
+const userLocation = ref(null)
+const userLocationStyle = computed(() => {
+  if (!userLocation.value || !map.value) return { display: 'none' }
+  try {
+    const point = map.value.project(new kakao.maps.LatLng(userLocation.value.lat, userLocation.value.lng))
+    return {
+      left: point.x + 'px',
+      top: point.y + 'px',
+      display: 'flex'
+    }
+  } catch (err) {
+    return { display: 'none' }
+  }
+})
+
+// Bottom Sheet 드래그
+const sheetTouchStart = ref(0)
+const sheetTouchStartY = ref(0)
+
+// 검색 자동완성
+const searchSuggestions = ref([])
+const showSearchSuggestions = ref(false)
+let searchSuggestionsTimeout = null
+
+// ==================== 계산된 속성 ====================
 const favoriteList = computed(() =>
-    allFacilities.value.filter(f => favoriteIds.value.includes(f.id))
+  allFacilities.value.filter(f => favoriteIds.value.includes(f.id))
 )
 
+// ==================== 유틸리티 함수 ====================
+function isFavorite(facilityId) {
+  return favoriteIds.value.includes(facilityId)
+}
+
+function toggleFavorite(facilityId) {
+  const idx = favoriteIds.value.indexOf(facilityId)
+  if (idx === -1) {
+    favoriteIds.value.push(facilityId)
+  } else {
+    favoriteIds.value.splice(idx, 1)
+  }
+  saveFavorites()
+}
+
 function saveFavorites() {
-    localStorage.setItem("favoriteFacilityIds", JSON.stringify(favoriteIds.value))
+  localStorage.setItem('favoriteFacilityIds', JSON.stringify(favoriteIds.value))
 }
 
-// --------------------- 공공데이터 로드 ---------------------
-async function loadAllFacilities() {
-    const res = await axios.get('/api/facilities/all')
-    allFacilities.value = res.data.facilities || []
-}
-
-// --------------------- 거리 계산 ---------------------
 function getDistanceMeter(lat1, lng1, lat2, lng2) {
-    const R = 6371000
-    const dLat = (lat2 - lat1) * (Math.PI / 180)
-    const dLng = (lng2 - lng1) * (Math.PI / 180)
-    const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLng / 2) ** 2
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  const R = 6371000
+  const toRad = (deg) => deg * (Math.PI / 180)
+  const dLat = toRad(lat2 - lat1)
+  const dLng = toRad(lng2 - lng1)
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
-// --------------------- 시설 필터링 ---------------------
 function updateVisibleFacilities() {
-    const center = map.value.getCenter()
-    const lat = center.getLat()
-    const lng = center.getLng()
+  if (!map.value) return
 
-    const NEAR = 2000
-    visibleFacilities.value = allFacilities.value.filter(f => {
-        if (!f.lat || !f.lng) return false
-        return getDistanceMeter(lat, lng, f.lat, f.lng) <= NEAR
-    })
+  const center = map.value.getCenter()
+  const lat = center.getLat()
+  const lng = center.getLng()
+  const RADIUS = 2000 // 2km
 
-    drawFacilityMarkers()
+  visibleFacilities.value = allFacilities.value.filter(f => {
+    if (!f.lat || !f.lng) return false
+    return getDistanceMeter(lat, lng, f.lat, f.lng) <= RADIUS
+  })
+
+  drawFacilityMarkers()
 }
 
-// --------------------- 마커 ---------------------
-function clearMarkers(list) {
-    list.forEach(m => m.setMap(null))
-    list.length = 0
+function clearMarkers(markerArray) {
+  markerArray.forEach(m => m.setMap(null))
+  markerArray.length = 0
 }
 
 function drawFacilityMarkers() {
-    clearMarkers(facilityMarkers)
+  clearMarkers(publicDataMarkers.value)
 
-    visibleFacilities.value.forEach(f => {
-        const marker = new kakao.maps.Marker({
-            position: new kakao.maps.LatLng(f.lat, f.lng),
-            map: map.value
-        })
-
-        kakao.maps.event.addListener(marker, 'click', () => {
-            selectedFacility.value = f
-            isSheetOpen.value = true
-        })
-
-        facilityMarkers.push(marker)
+  visibleFacilities.value.forEach(facility => {
+    const marker = new kakao.maps.Marker({
+      position: new kakao.maps.LatLng(facility.lat, facility.lng),
+      title: facility.name,
+      map: map.value,
+      image: getFacilityMarkerImage(facility),
     })
+
+    kakao.maps.event.addListener(marker, 'click', () => {
+      selectFacility(facility)
+    })
+
+    publicDataMarkers.value.push(marker)
+  })
 }
 
-// --------------------- 카카오 장소 검색 ---------------------
+function getFacilityMarkerImage(facility) {
+  const isFav = isFavorite(facility.id)
+  const imageSrc = isFav
+    ? 'https://t1.daumcdn.net/localimg/localimages/07/2018/pc/img/marker_spot_red.png'
+    : 'https://t1.daumcdn.net/localimg/localimages/07/2018/pc/img/marker_spot_blue.png'
+
+  const imageSize = new kakao.maps.Size(24, 35)
+  const imageOption = { offset: new kakao.maps.Point(12, 35) }
+
+  return new kakao.maps.MarkerImage(imageSrc, imageSize, imageOption)
+}
+
 async function searchGymsAroundCenter() {
-    const REST_KEY = "e0e699d451a1354fe49775ae1bd795f8"
+  if (!map.value) return
 
-    const center = map.value.getCenter()
-    const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(
-        searchKeyword.value
-    )}&x=${center.getLng()}&y=${center.getLat()}&radius=1000`
+  const REST_KEY = 'e0e699d451a1354fe49775ae1bd795f8'
+  const center = map.value.getCenter()
+  const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(
+    searchKeyword.value || '헬스장'
+  )}&x=${center.getLng()}&y=${center.getLat()}&radius=1000&size=15`
 
-    const res = await fetch(url, { headers: { Authorization: `KakaoAK ${REST_KEY}` } })
+  try {
+    const res = await fetch(url, {
+      headers: { Authorization: `KakaoAK ${REST_KEY}` },
+    })
     const data = await res.json()
 
-    clearMarkers(kakaoPlaceMarkers)
+    clearMarkers(kakaoPlaceMarkers.value)
 
-    data.documents.forEach(place => {
-        const marker = new kakao.maps.Marker({
-            position: new kakao.maps.LatLng(place.y, place.x),
-            map: map.value
+    data.documents?.forEach(place => {
+      const marker = new kakao.maps.Marker({
+        position: new kakao.maps.LatLng(place.y, place.x),
+        title: place.place_name,
+        map: map.value,
+        image: getKakaoMarkerImage(),
+      })
+
+      kakao.maps.event.addListener(marker, 'click', () => {
+        selectFacility({
+          id: `kakao_${place.id}`,
+          name: place.place_name,
+          addr: place.road_address_name || place.address_name,
+          gu: '',
+          category: place.category_name,
+          lat: Number(place.y),
+          lng: Number(place.x),
+          tel: place.phone || '',
+          rawData: place,
         })
+      })
 
-        kakao.maps.event.addListener(marker, 'click', () => {
-            selectedFacility.value = {
-                id: place.id,
-                name: place.place_name,
-                addr: place.road_address_name || place.address_name,
-                lat: Number(place.y),
-                lng: Number(place.x),
-            }
-            isSheetOpen.value = true
-        })
-
-        kakaoPlaceMarkers.push(marker)
+      kakaoPlaceMarkers.value.push(marker)
     })
+  } catch (err) {
+    console.error('❌ 카카오 로컬 검색 오류:', err)
+  }
 }
 
-// --------------------- 내 위치 ---------------------
+function getKakaoMarkerImage() {
+  const imageSrc = 'https://t1.daumcdn.net/localimg/localimages/07/2018/pc/img/marker_spot.png'
+  const imageSize = new kakao.maps.Size(24, 35)
+  const imageOption = { offset: new kakao.maps.Point(12, 35) }
+  return new kakao.maps.MarkerImage(imageSrc, imageSize, imageOption)
+}
+
+async function loadAllFacilities() {
+  try {
+    const res = await fetch('/api/facilities/all')
+    const data = await res.json()
+    allFacilities.value = data.facilities || []
+    console.log(`✅ ${allFacilities.value.length}개 시설 로드됨`)
+  } catch (err) {
+    console.error('❌ 시설 데이터 로드 오류:', err)
+  }
+}
+
 function goToMyLocation() {
-    if (!navigator.geolocation) return
+  if (!navigator.geolocation) {
+    alert('위치 서비스를 지원하지 않습니다')
+    return
+  }
 
-    navigator.geolocation.getCurrentPosition(pos => {
-        map.value.setCenter(
-            new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude)
-        )
-    })
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude, longitude } = pos.coords
+      map.value.setCenter(new kakao.maps.LatLng(latitude, longitude))
+    },
+    (err) => {
+      console.error('위치 조회 오류:', err)
+      alert('위치를 가져올 수 없습니다')
+    }
+  )
 }
 
-// --------------------- 지도 초기화 ---------------------
-onMounted(async () => {
-    await loadAllFacilities()
+function selectFacility(facility) {
+  selectedFacility.value = facility
+  isSheetOpen.value = true
+}
 
+function selectFacilityFromList(facility) {
+  selectedFacility.value = facility
+  viewMode.value = 'map'
+  isSheetOpen.value = true
+
+  if (map.value) {
+    map.value.setCenter(new kakao.maps.LatLng(facility.lat, facility.lng))
+  }
+}
+
+function triggerSearch() {
+  if (!map.value) return
+  
+  const keyword = searchKeyword.value.trim()
+  if (!keyword) {
+    alert('검색어를 입력해주세요')
+    return
+  }
+
+  showSearchSuggestions.value = false
+
+  try {
+    // 카카오 지오코더 API를 사용하여 주소 검색
+    if (typeof kakao === 'undefined' || !kakao.maps.services) {
+      console.error('❌ Kakao Maps API가 로드되지 않았습니다')
+      alert('지도 API가 준비되지 않았습니다. 잠시 후 다시 시도해주세요.')
+      return
+    }
+
+    const geocoder = new kakao.maps.services.Geocoder()
+    
+    geocoder.addressSearch(keyword, (result, status) => {
+      if (status === kakao.maps.services.Status.OK) {
+        const coords = new kakao.maps.LatLng(result[0].y, result[0].x)
+        // 지도 중심 이동 + 확대
+        map.value.setCenter(coords)
+        map.value.setLevel(3)
+        console.log(`✅ "${keyword}" 검색 완료: ${result[0].address_name}`)
+        // 검색 후 주변 시설 자동 조회
+        setTimeout(() => {
+          updateVisibleFacilities()
+          searchGymsAroundCenter()
+        }, 300)
+      } else if (status === kakao.maps.services.Status.ZERO_RESULT) {
+        console.warn('검색 결과 없음, 로컬 검색 실행')
+        searchGymsAroundCenter()
+      } else {
+        console.error('검색 오류:', status)
+        alert('검색에 실패했습니다')
+      }
+    })
+  } catch (err) {
+    console.error('검색 중 오류:', err)
+    alert('검색 중 오류가 발생했습니다')
+  }
+}
+
+function handleSearchInput() {
+  clearTimeout(searchSuggestionsTimeout)
+  
+  const keyword = searchKeyword.value.trim()
+  if (!keyword || keyword.length < 1) {
+    showSearchSuggestions.value = false
+    return
+  }
+
+  // 디바운스: 200ms 대기 후 검색
+  searchSuggestionsTimeout = setTimeout(() => {
+    if (typeof kakao === 'undefined' || !kakao.maps.services) {
+      return
+    }
+
+    // 1. 키워드 검색 (장소명)
+    const ps = new kakao.maps.services.Places()
+    ps.keywordSearch(keyword, (data, status) => {
+      if (status === kakao.maps.services.Status.OK) {
+        // 장소 검색 결과 (역, 건물명 등)
+        const placeResults = data.slice(0, 3).map(item => ({
+          name: item.place_name,
+          address: item.address_name || item.road_address_name,
+          y: item.y,
+          x: item.x,
+          type: 'place'
+        }))
+
+        // 2. 주소 검색도 함께 실행
+        const geocoder = new kakao.maps.services.Geocoder()
+        geocoder.addressSearch(keyword, (addressData, addressStatus) => {
+          if (addressStatus === kakao.maps.services.Status.OK) {
+            const addressResults = addressData.slice(0, 2).map(item => ({
+              name: item.address_name,
+              address: item.address_name,
+              y: item.y,
+              x: item.x,
+              type: 'address'
+            }))
+            
+            // 장소 + 주소 합치기 (최대 5개)
+            searchSuggestions.value = [...placeResults, ...addressResults].slice(0, 5)
+          } else {
+            searchSuggestions.value = placeResults
+          }
+          
+          showSearchSuggestions.value = searchSuggestions.value.length > 0
+        })
+      } else {
+        // 장소 검색 실패 시 주소 검색만
+        const geocoder = new kakao.maps.services.Geocoder()
+        geocoder.addressSearch(keyword, (addressData, addressStatus) => {
+          if (addressStatus === kakao.maps.services.Status.OK) {
+            searchSuggestions.value = addressData.slice(0, 5).map(item => ({
+              name: item.address_name,
+              address: item.address_name,
+              y: item.y,
+              x: item.x,
+              type: 'address'
+            }))
+            showSearchSuggestions.value = true
+          } else {
+            searchSuggestions.value = []
+            showSearchSuggestions.value = false
+          }
+        })
+      }
+    })
+  }, 200)
+}
+
+function selectSuggestion(suggestion) {
+  searchKeyword.value = suggestion.name
+  showSearchSuggestions.value = false
+  
+  // 선택된 주소로 지도 이동
+  const coords = new kakao.maps.LatLng(suggestion.y, suggestion.x)
+  map.value.setCenter(coords)
+  map.value.setLevel(3)
+  
+  // 주변 시설 자동 조회
+  setTimeout(() => {
+    updateVisibleFacilities()
+    searchGymsAroundCenter()
+  }, 300)
+}
+
+function closeSearchSuggestions() {
+  setTimeout(() => {
+    showSearchSuggestions.value = false
+  }, 200)
+}
+
+function toggleSheet() {
+  isSheetOpen.value = !isSheetOpen.value
+}
+
+function handleSheetTouchStart(e) {
+  sheetTouchStart.value = Date.now()
+  sheetTouchStartY.value = e.touches[0].clientY
+}
+
+function handleSheetTouchMove(e) {
+  // 드래그 중 기본 동작 유지
+}
+
+function handleSheetTouchEnd(e) {
+  const touchEndY = e.changedTouches[0].clientY
+  const diffY = touchEndY - sheetTouchStartY.value
+  const duration = Date.now() - sheetTouchStart.value
+
+  // 빠른 스와이프 (300ms 이하) 또는 50px 이상 드래그
+  if (duration < 300 && Math.abs(diffY) > 50) {
+    if (diffY > 0) {
+      // 아래로 드래그 → 닫기
+      isSheetOpen.value = false
+    } else {
+      // 위로 드래그 → 펼치기
+      isSheetOpen.value = true
+    }
+  } else if (Math.abs(diffY) > 100) {
+    // 느린 드래그이지만 충분히 크면
+    if (diffY > 0) {
+      isSheetOpen.value = false
+    } else {
+      isSheetOpen.value = true
+    }
+  }
+}
+
+function toggleViewMode() {
+  viewMode.value = viewMode.value === 'map' ? 'list' : 'map'
+  if (viewMode.value === 'map') {
+    isSheetOpen.value = true
+  }
+}
+
+function goBack() {
+  // 메인화면으로 이동 (나중에 구현)
+  console.log('뒤로가기 버튼 클릭 - 메인화면으로 이동 예정')
+  // router.push('/dashboard')
+}
+
+function onMapClick() {
+  if (isSheetOpen.value) {
+    isSheetOpen.value = false
+  }
+}
+
+// ==================== 라이프사이클 ====================
+onMounted(async () => {
+  await loadAllFacilities()
+
+  // GPS 위치 먼저 가져오기
+  let initialLat = 37.5665
+  let initialLng = 126.978
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        initialLat = pos.coords.latitude
+        initialLng = pos.coords.longitude
+        userLocation.value = { lat: initialLat, lng: initialLng }
+        console.log(`✅ GPS 위치 획득: ${initialLat}, ${initialLng}`)
+        
+        // 지도 중심을 GPS 위치로 설정
+        if (map.value) {
+          map.value.setCenter(new kakao.maps.LatLng(initialLat, initialLng))
+        }
+      },
+      (err) => {
+        console.warn('❌ GPS 조회 실패, 기본값(서울)으로 설정:', err.message)
+      },
+      { enableHighAccuracy: true, timeout: 5000 }
+    )
+  }
+
+  // 지도 초기화 (GPS 대기 중이어도 진행)
+  setTimeout(() => {
     map.value = new kakao.maps.Map(mapContainer.value, {
-        center: new kakao.maps.LatLng(37.5665, 126.9780),
-        level: 5,
+      center: new kakao.maps.LatLng(initialLat, initialLng),
+      level: 5,
+      draggable: true,
+      scrollwheel: true,
     })
 
     kakao.maps.event.addListener(map.value, 'idle', () => {
-        updateVisibleFacilities()
-        searchGymsAroundCenter()
+      updateVisibleFacilities()
+      searchGymsAroundCenter()
     })
+
+    kakao.maps.event.addListener(map.value, 'click', onMapClick)
+
+    kakao.maps.event.addListener(map.value, 'dragend', () => {
+      updateVisibleFacilities()
+    })
+
+    updateVisibleFacilities()
+  }, 100)
 })
 
+onBeforeUnmount(() => {
+  clearMarkers(kakaoPlaceMarkers.value)
+  clearMarkers(publicDataMarkers.value)
+})
 </script>
 
+<style scoped>
+@import '@/assets/css/facilityMap.css';
 
-<template>
-    <div class="mobile-container"></div>
-    <div class="facility-map-page">
+.facility-map-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Noto Sans CJK KR', sans-serif;
+}
 
-        <!-- 상단 검색바 -->
-        <div class="top-bar">
-            <div class="search-box">
-                <input v-model="searchKeyword" placeholder="사용자 주소 또는 곳 검색 (ex 북구 복현동)"
-                    @keyup.enter="searchGymsAroundCenter" />
-            </div>
+.map-area {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 78px;
+  overflow: hidden;
+  z-index: 1;
+}
 
-            <!-- 메뉴 버튼 -->
-            <button class="top-menu-btn">
-                <div class="menu-dot"></div>
-                <div class="menu-dot"></div>
-                <div class="menu-dot"></div>
-            </button>
-        </div>
+.back-btn {
+  background: none;
+  border: none;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease;
+  flex-shrink: 0;
+  padding: 0;
+  margin: 0;
+}
 
-        <!-- 지도 -->
-        <div class="map-area">
-            <div class="map-container" ref="mapContainer"></div>
+.back-btn:hover {
+  opacity: 0.7;
+}
 
-            <!-- 내 위치 버튼 -->
-            <button class="loc-btn" @click="goToMyLocation">
-                📍
-            </button>
-        </div>
+.back-btn:active {
+  opacity: 0.5;
+}
 
-        <!-- 하단 시트 -->
-        <div class="bottom-sheet" :style="{ bottom: isSheetOpen ? '100px' : '-200px' }">
-            <div class="sheet-header" @click="isSheetOpen = !isSheetOpen">
-                <div class="handle"></div>
-            </div>
+.back-btn svg {
+  display: block;
+}
 
-            <div v-if="!selectedFacility">
-                <p class="sheet-title">내가 저장한 체육시설</p>
-                <p class="sheet-sub">별(★) 누르면 즐겨찾기 등록됩니다.</p>
+.user-location-marker {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  background: rgba(66, 133, 244, 0.15);
+  border: 2px solid rgba(66, 133, 244, 0.3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 999;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-                <div v-if="favoriteList.length === 0" class="empty">아직 즐겨찾기한 시설이 없어요.</div>
-            </div>
+.user-location-dot {
+  width: 14px;
+  height: 14px;
+  background: #4285f4;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(66, 133, 244, 0.5);
+}
 
-            <div v-else>
-                <div class="facility-main">
-                    <div>
-                        <p class="facility-name">{{ selectedFacility.name }}</p>
-                        <p class="facility-addr">{{ selectedFacility.addr }}</p>
-                    </div>
+.list-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 78px;
+  background: white;
+  overflow-y: auto;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
 
-                    <button class="star" :class="{ active: favoriteIds.includes(selectedFacility.id) }" @click="() => {
-                        if (!favoriteIds.includes(selectedFacility.id))
-                            favoriteIds.push(selectedFacility.id)
-                        else
-                            favoriteIds.splice(favoriteIds.indexOf(selectedFacility.id), 1)
-                        saveFavorites()
-                    }">★</button>
-                </div>
-            </div>
-        </div>
+.list-header {
+  padding: 12px 16px;
+  background: white;
+  border-bottom: 1px solid #f0f0f0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
 
-        <BottomNav />
-    </div>
-</template>
+.list-title-section {
+  padding: 16px 20px;
+  background: #f9f9f9;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.list-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.list-sub {
+  font-size: 12px;
+  color: #6b7a89;
+  margin-top: 4px;
+}
+
+.facilities-list {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.empty-list {
+  text-align: center;
+  padding: 40px 20px;
+  color: #6b7a89;
+  font-size: 13px;
+}
+
+.facility-card {
+  padding: 16px;
+  margin-bottom: 12px;
+  background: #f9f9f9;
+  border-radius: 12px;
+  border: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.facility-card:active {
+  background: #f0f0f0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+  flex: 1;
+}
+
+.card-star {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #d0d7dd;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0 8px;
+  margin: 0;
+}
+
+.card-star.active {
+  color: #ffd700;
+}
+
+.card-addr {
+  font-size: 12px;
+  color: #6b7a89;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+
+.card-gu {
+  font-size: 11px;
+  color: #999;
+}
+
+.facility-detail {
+  padding: 16px 20px 20px;
+}
+
+.facility-extra {
+  padding: 12px 0;
+  border-top: 1px solid #f0f0f0;
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.extra-label {
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.extra-value {
+  font-size: 12px;
+  color: #1a1a1a;
+}
+
+.btn-close {
+  width: 100%;
+  padding: 12px;
+  margin-top: 16px;
+  background: #89d5c9;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-close:active {
+  background: #7ac5b8;
+  transform: scale(0.98);
+}
+
+.sheet-content {
+  max-height: calc(60vh - 60px);
+  overflow-y: auto;
+}
+
+.favorites-section {
+  padding: 0;
+}
+
+:deep(.bottom-nav) {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+/* Bottom Sheet 드래그 애니메이션 */
+.bottom-sheet {
+  transition: transform 0.3s ease-out;
+}
+
+.bottom-sheet[data-closed='true'] {
+  transform: translateY(calc(100% - 60px));
+}
+
+.bottom-sheet[data-closed='false'] {
+  transform: translateY(0);
+}
+</style>

@@ -1,12 +1,11 @@
 import './assets/base.css'
 import './assets/main.css'
+import './assets/css/facilityMap.css'
+import './assets/css/bottomNav.css'
 
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
-
-// Font Awesome
-// import '@fortawesome/fontawesome-free/css/all.min.css'
 
 const app = createApp(App)
 
