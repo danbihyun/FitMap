@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import prisma from "../prismaClient.js";
+import { prisma } from "../prismaClient.js";
 
 const GENDER_MAP = {
   male: "M",

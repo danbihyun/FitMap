@@ -14,6 +14,9 @@ import Profile from '../views/Profile.vue'
 // ⭐ 지도 페이지 import
 import FacilityMap from '../views/FacilityMap.vue'
 
+// ⭐ 캘린더 페이지 import
+import CalendarApp from '../views/CalendarApp.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
 
@@ -84,6 +87,13 @@ const router = createRouter({
       path: '/map',
       name: 'FacilityMap',
       component: FacilityMap,
+    },
+
+    // ⭐ 캘린더 페이지
+    {
+      path: '/calendar',
+      name: 'CalendarApp',
+      component: CalendarApp,
     },
   ],
 })

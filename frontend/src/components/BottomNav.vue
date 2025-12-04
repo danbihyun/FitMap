@@ -15,11 +15,11 @@
     <!-- 기록 -->
     <div
       class="nav-item"
-      :class="{ active: isActive('Records') }"
-      @click="navigateTo('/records')"
+      :class="{ active: isActive('CalendarApp') }"
+      @click="navigateTo('/calendar')"
       title="기록"
     >
-      <img :src="isActive('Records') ? calendarFill : calendar" class="icon" alt="기록" />
+      <img :src="isActive('CalendarApp') ? calendarFill : calendar" class="icon" alt="기록" />
       <span class="nav-label">기록</span>
     </div>
 
