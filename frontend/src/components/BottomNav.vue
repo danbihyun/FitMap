@@ -4,11 +4,11 @@
     <!-- 홈 -->
     <div
       class="nav-item"
-      :class="{ active: isActive('dashboard') }"
+      :class="{ active: isActive('dashboard') || isActive('DashboardMain') }"
       @click="navigateTo('/dashboard')"
       title="홈"
     >
-      <img :src="isActive('dashboard') ? houseFill : house" class="icon" alt="홈" />
+      <img :src="isActive('dashboard') || isActive('DashboardMain') ? houseFill : house" class="icon" alt="홈" />
       <span class="nav-label">홈</span>
     </div>
 

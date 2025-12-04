@@ -4,7 +4,7 @@ import SignupStep1 from '../components/signup/SignupStep1.vue'
 import SignupStep2 from '../components/signup/SignupStep2.vue'
 import SignupOk from '../components/signup/SignupOk.vue'
 import LoginView from '../views/LoginView.vue'
-import DashboardView from '../views/DashboardView.vue'
+import DashboardMain from '../views/DashboardMain.vue'
 import Chatbot from '../views/Chatbot.vue'
 import ExerciseList from '../views/ExerciseList.vue'
 import Stretching from '../views/Stretching.vue'
@@ -55,7 +55,7 @@ const router = createRouter({
     {
       path: '/dashboard',
       name: 'dashboard',
-      component: DashboardView,
+      component: DashboardMain,
     },
 
     // ⭐ 챗봇
