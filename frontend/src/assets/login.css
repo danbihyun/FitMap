@@ -8,16 +8,13 @@ body {
   background-color: #fff;
 }
 
-/* 상하 여백 */
-.top-space { height: 60px; }
-.bottom-space { height: 80px; }
-
 /* 컨테이너 */
 .container {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   padding: 0 24px;
   max-width: 500px;
   margin: 0 auto;
@@ -52,7 +49,7 @@ body {
   align-items: center;
   padding: 14px 16px;
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border-radius: 20px;
   background-color: #fff;
 }
 
@@ -67,9 +64,10 @@ body {
 
 /* 아이콘 */
 .input-icon {
+  width: 20px;
+  height: 20px;
   margin-right: 10px;
   color: #C4C4C4;
-  font-size: 18px;
 }
 
 /* 비밀번호 눈 모양 버튼 */
@@ -79,7 +77,15 @@ body {
   cursor: pointer;
   color: #C4C4C4;
   padding: 0;
-  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eye-icon {
+  width: 20px;
+  height: 20px;
+  color: #C4C4C4;
 }
 
 /* 버튼 */
@@ -89,7 +95,7 @@ body {
   background-color: #89D5C9;
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 20px;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -128,7 +134,7 @@ body {
   background-color: #fff;
   color: #89D5C9;
   border: 1px solid #89D5C9;
-  border-radius: 8px;
+  border-radius: 20px;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -147,7 +153,8 @@ body {
   display: flex;
   align-items: center;
   color: #C4C4C4;
-  font-size: 18px;
+  width: 20px;
+  height: 20px;
   margin-right: 10px;
 }
 

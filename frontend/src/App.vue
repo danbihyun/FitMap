@@ -1,12 +1,21 @@
 <script setup>
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
 import BottomNav from './components/BottomNav.vue'
+import { computed } from 'vue'
+
+const route = useRoute()
+// App.vue 의 역할은 전체 툴 역할을 하는 것으로
+// 라우터 뷰와 하단 네비게이션 바를 포함
+// 로그인, 회원가입 페이지에서는 하단바 숨기기
+const hideBottomNav = computed(() => {
+  return ['Login', 'SignupStep1', 'SignupStep2', 'SignupOk'].includes(route.name)
+})
 </script>
 
 <template>
   <div class="app-wrapper">
     <RouterView />
-    <BottomNav />
+    <BottomNav v-if="!hideBottomNav" />
   </div>
 </template>
 

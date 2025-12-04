@@ -37,11 +37,11 @@
     <!-- 마이페이지 -->
     <div
       class="nav-item"
-      :class="{ active: isActive('Profile') }"
-      @click="navigateTo('/profile')"
+      :class="{ active: isActive('UserEdit') }"
+      @click="navigateTo('/user/edit')"
       title="프로필"
     >
-      <img :src="isActive('Profile') ? userFill : user" class="icon" alt="프로필" />
+      <img :src="isActive('UserEdit') ? userFill : user" class="icon" alt="프로필" />
       <span class="nav-label">마이</span>
     </div>
   </nav>

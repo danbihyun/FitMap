@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import SignupStep1 from '../components/signup/SignupStep1.vue'
+import SignupStep2 from '../components/signup/SignupStep2.vue'
 import SignupOk from '../components/signup/SignupOk.vue'
 import LoginView from '../views/LoginView.vue'
 import DashboardView from '../views/DashboardView.vue'
@@ -10,6 +11,7 @@ import Stretching from '../views/Stretching.vue'
 import Records from '../views/Records.vue'
 import Stats from '../views/Stats.vue'
 import Profile from '../views/Profile.vue'
+import UserEdit from '../views/UserEdit.vue'
 
 // ⭐ 지도 페이지 import
 import FacilityMap from '../views/FacilityMap.vue'
@@ -33,6 +35,13 @@ const router = createRouter({
       path: '/signup',
       name: 'SignupStep1',
       component: SignupStep1,
+    },
+
+    // ⭐ 회원가입 2단계 (선호 운동 선택)
+    {
+      path: '/signup/step2',
+      name: 'SignupStep2',
+      component: SignupStep2,
     },
 
     // ⭐ 회원가입 완료
@@ -80,6 +89,11 @@ const router = createRouter({
       path: '/profile',
       name: 'Profile',
       component: Profile,
+    },
+    {
+      path: '/user/edit',
+      name: 'UserEdit',
+      component: UserEdit,
     },
 
     // ⭐ 지도 페이지 (반드시 name은 'FacilityMap' 유지)

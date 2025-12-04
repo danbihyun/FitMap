@@ -45,16 +45,16 @@ export async function authenticateUser(email, password) {
   const user = await prisma.users.findUnique({ where: { email } });
 
   if (!user) {
-    const error = new Error("존재하지 않는 이메일입니다.");
-    error.status = 400;
+    const error = new Error("아이디 혹은 비밀번호를 확인해주세요.");
+    error.status = 401;
     throw error;
   }
 
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
-    const error = new Error("비밀번호가 올바르지 않습니다.");
-    error.status = 400;
+    const error = new Error("아이디 혹은 비밀번호를 확인해주세요.");
+    error.status = 401;
     throw error;
   }
 

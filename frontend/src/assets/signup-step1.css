@@ -1,0 +1,13 @@
+/* date input 스타일 */
+.date-input {
+  color: #949494;
+}
+
+.date-input::-webkit-calendar-picker-indicator {
+  filter: invert(70%);
+  cursor: pointer;
+}
+
+.date-input::placeholder {
+  color: #949494;
+}

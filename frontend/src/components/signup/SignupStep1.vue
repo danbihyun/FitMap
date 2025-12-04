@@ -76,8 +76,8 @@ const validatePasswordOk = () => {
   }
 }
 
-// ⭐⭐⭐ 실제 회원가입 API 호출 부분
-const handleSubmit = async (e) => {
+// ⭐ Step1에서는 입력 데이터만 저장하고 Step2로 이동
+const handleSubmit = (e) => {
   e.preventDefault()
   validateId()
   validatePassword()
@@ -85,40 +85,19 @@ const handleSubmit = async (e) => {
 
   if (isNextDisabled.value) return
 
-  try {
-    const res = await fetch("http://localhost:3000/auth/register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email: form.email,
-        password: form.password,
-        username: form.username,
-        gender: form.gender,               // 추가
-        birth_date: form.birth_date,       // 추가
-        height: form.height,               // 추가
-        weight: form.weight,               // 추가
-      }),
-    })
+  // 입력한 회원가입 정보를 localStorage에 임시 저장
+  localStorage.setItem('signupData', JSON.stringify({
+    email: form.email,
+    password: form.password,
+    username: form.username,
+    gender: form.gender,
+    birth_date: form.birth_date,
+    height: form.height,
+    weight: form.weight,
+  }))
 
-    const data = await res.json()
-
-    if (!res.ok) {
-      alert(data.error || "회원가입 실패!")
-      return
-    }
-
-    // 회원가입 성공 시 완료 페이지로 이동 (username 전달)
-    router.push({
-      path: '/signup/ok',
-      query: { username: form.username || form.email }
-    })
-
-  } catch (err) {
-    console.error(err)
-    alert("서버 연결 오류!")
-  }
+  // Step2로 이동 (아직 회원가입 안함)
+  router.push('/signup/step2')
 }
 
 // 다음 버튼 비활성 조건
@@ -171,7 +150,7 @@ const isNextDisabled = computed(() => {
         <!-- 아이디 -->
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
-            border bg-white flex items-center pl-[35px] pr-6">
+            border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
             <input v-model="form.email" @input="formatId" @blur="validateId" placeholder="* 아이디"
               class="w-full outline-none bg-transparent text-[16px]" />
           </div>
@@ -183,13 +162,19 @@ const isNextDisabled = computed(() => {
         <!-- 비밀번호 -->
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
-            border bg-white flex items-center pl-[35px] pr-6">
+            border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
             <input v-model="form.password" :type="showPassword ? 'text' : 'password'" @blur="validatePassword"
               placeholder="* 비밀번호" class="w-full bg-transparent outline-none text-[16px]" />
 
             <button type="button" class="ml-2 w-6 h-6 text-[#C4C4C4]" @click="showPassword = !showPassword">
-              <i v-if="showPassword" class="fa-solid fa-eye text-[18px]"></i>
-              <i v-else class="fa-solid fa-eye-slash text-[18px]"></i>
+              <svg v-if="showPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
             </button>
           </div>
 
@@ -201,13 +186,19 @@ const isNextDisabled = computed(() => {
         <!-- 비밀번호 확인 -->
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
-            border bg-white flex items-center pl-[35px] pr-6">
+            border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
             <input v-model="form.password_ok" :type="showPasswordOk ? 'text' : 'password'" @blur="validatePasswordOk"
               placeholder="* 비밀번호 확인" class="w-full bg-transparent outline-none text-[16px]" />
 
             <button type="button" class="ml-2 w-6 h-6 text-[#C4C4C4]" @click="showPasswordOk = !showPasswordOk">
-              <i v-if="showPasswordOk" class="fa-solid fa-eye text-[18px]"></i>
-              <i v-else class="fa-solid fa-eye-slash text-[18px]"></i>
+              <svg v-if="showPasswordOk" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
             </button>
           </div>
 
@@ -237,8 +228,8 @@ const isNextDisabled = computed(() => {
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
-            <input v-model="form.birth_date" type="date"
-              class="w-full outline-none bg-transparent text-[16px] text-[#757575]" />
+            <input v-model="form.birth_date" type="date" placeholder="생년월일"
+              class="w-full outline-none bg-transparent text-[16px] date-input" />
           </div>
         </div>
 
@@ -271,3 +262,5 @@ const isNextDisabled = computed(() => {
     </div>
   </div>
 </template>
+
+<style src="../../assets/signup-step1.css" scoped></style>
