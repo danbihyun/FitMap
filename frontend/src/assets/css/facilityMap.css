@@ -37,7 +37,7 @@
 
 /* ===================== 상단 검색바 ===================== */
 .top-bar {
-  padding: 14px 18px 10px;
+  padding: 54px 18px 10px; /* 기존 상단 패딩(14px) + safe-area 약 16px -> 총 30px */
   display: flex;
   align-items: center;
   gap: 10px;
@@ -179,7 +179,8 @@
 .loc-btn {
   position: absolute;
   right: 20px;
-  bottom: 100px;
+  /* place above bottom sheet visible handle (60px) */
+  bottom: 80px;
   background: white;
   border-radius: 50%;
   border: none;
@@ -192,7 +193,7 @@
   box-shadow: var(--shadow-md);
   cursor: pointer;
   transition: all 0.3s ease;
-  z-index: 15;
+  z-index: 30;
 }
 
 .loc-btn:active {
@@ -218,7 +219,7 @@
 
 /* 하단 시트 - 닫혀있을 상태 */
 .bottom-sheet[data-closed="true"] {
-  transform: translateY(calc(100% - 60px));
+  transform: translateY(calc(100% - 68px));
 }
 
 /* 하단 시트 - 열려있을 상태 */
@@ -377,6 +378,6 @@
 /* Safe Area 대응 (iOS notch) */
 @supports (padding: max(0px)) {
   .bottom-sheet {
-    padding-bottom: max(0px, env(safe-area-inset-bottom));
+    padding-bottom: calc(max(0px, env(safe-area-inset-bottom)) + 8px);
   }
 }

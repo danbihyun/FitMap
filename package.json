@@ -22,6 +22,7 @@
 
     "install:all": "cd backend && npm install && cd ../frontend && npm install",
     "install:python": "cd fitmap_ai && pip install -r requirements.txt"
+    ,"postinstall": "python -m pip install -r fitmap_ai/requirements.txt"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

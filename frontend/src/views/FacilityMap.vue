@@ -13,12 +13,7 @@
       <div class="top-bar">
         <!-- 뒤로가기 버튼 -->
         <button class="back-btn" @click="goBack" title="뒤로가기">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g>
-              <path d="M7 6L14 12L7 18" stroke="#999" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="8" y1="12" x2="17" y2="12" stroke="#999" stroke-width="2.8" stroke-linecap="round"/>
-            </g>
-          </svg>
+          <img src="@/assets/icons/arrow-left.svg" alt="뒤로가기" width="20" height="20" />
         </button>
 
         <div class="search-box">
@@ -53,7 +48,9 @@
       </div>
 
       <!-- 내 위치 버튼 -->
-      <button class="loc-btn" @click="goToMyLocation" title="내 위치">📍</button>
+      <button class="loc-btn" @click="goToMyLocation" title="내 위치" :style="locBtnStyle">
+        <img src="@/assets/icons/navigation.svg" alt="내 위치" width="30" height="30" />
+      </button>
     </div>
 
     <!-- 하단 상세정보 시트 (지도 모드) -->
@@ -62,14 +59,14 @@
         <div class="handle"></div>
       </div>
 
-      <div class="sheet-content">
+      <div class="sheet-content"> 
         <!-- 즐겨찾기 리스트 (기본 표시) -->
         <div v-if="!selectedFacility" class="favorites-section">
-          <div class="sheet-title">📌 저장된 시설</div>
+          <div class="sheet-title">상세보기</div>
           <div class="sheet-sub">별(★) 누르면 즐겨찾기 등록됩니다</div>
 
           <div v-if="favoriteList.length === 0" class="empty">
-            아직 즐겨찾기한 시설이 없어요
+            마커를 눌러 시설의 상세 정보를 확인하고, 별(★)을 눌러 즐겨찾기에 추가하세요.
           </div>
 
           <div v-else class="favorites-list">
@@ -98,7 +95,7 @@
             <button
               class="star"
               :class="{ active: isFavorite(selectedFacility.id) }"
-              @click="toggleFavorite(selectedFacility.id)"
+              @click="toggleFavorite(selectedFacility.id, selectedFacility)"
             >
               ★
             </button>
@@ -118,12 +115,7 @@
     <div v-else class="list-view">
       <div class="list-header">
         <button class="back-btn" @click="toggleViewMode" title="지도로 돌아가기">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g>
-              <path d="M7 6L14 12L7 18" stroke="#999" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="8" y1="12" x2="17" y2="12" stroke="#999" stroke-width="2.8" stroke-linecap="round"/>
-            </g>
-          </svg>
+          <img src="@/assets/icons/arrow-left.svg" alt="지도로 돌아가기" width="20" height="20" />
         </button>
       </div>
 
@@ -148,7 +140,7 @@
             <button
               class="card-star"
               :class="{ active: isFavorite(fac.id) }"
-              @click.stop="toggleFavorite(fac.id)"
+              @click.stop="toggleFavorite(fac.id, fac)"
             >
               ★
             </button>
@@ -159,15 +151,13 @@
       </div>
     </div>
 
-    <!-- 하단 네비게이션 -->
-    <BottomNav />
+    <!-- 하단 네비게이션 제거 (지도 전용 화면) -->
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import BottomNav from '@/components/BottomNav.vue'
 
 const router = useRouter()
 
@@ -182,9 +172,11 @@ const visibleFacilities = ref([])
 const selectedFacility = ref(null)
 
 // UI 상태
-const searchKeyword = ref('헬스장')
-const isSheetOpen = ref(true)
-const favoriteIds = ref(JSON.parse(localStorage.getItem('favoriteFacilityIds') || '[]'))
+const searchKeyword = ref()
+// start with sheet closed on first run; open only when a marker is selected
+const isSheetOpen = ref(false)
+// normalize favorite IDs as strings to avoid number/string mismatches
+const favoriteIds = ref((JSON.parse(localStorage.getItem('favoriteFacilityIds') || '[]')).map(id => String(id)))
 
 // 마커 관리
 const kakaoPlaceMarkers = ref([])
@@ -210,6 +202,27 @@ const userLocationStyle = computed(() => {
 const sheetTouchStart = ref(0)
 const sheetTouchStartY = ref(0)
 
+// 내 위치 버튼 동적 스타일 (bottom 위치를 바텀시트에 맞춰 조정)
+const DEFAULT_LOC_BOTTOM = 80
+const LOC_GAP = 16
+const locBtnStyle = ref({ bottom: `${DEFAULT_LOC_BOTTOM}px` })
+let locUpdaterId = null
+
+function startLocUpdater() {
+  if (locUpdaterId) return
+  const tick = () => {
+    updateLocBtnForSheet()
+    locUpdaterId = requestAnimationFrame(tick)
+  }
+  locUpdaterId = requestAnimationFrame(tick)
+}
+
+function stopLocUpdater() {
+  if (!locUpdaterId) return
+  cancelAnimationFrame(locUpdaterId)
+  locUpdaterId = null
+}
+
 // 검색 자동완성
 const searchSuggestions = ref([])
 const showSearchSuggestions = ref(false)
@@ -217,19 +230,29 @@ let searchSuggestionsTimeout = null
 
 // ==================== 계산된 속성 ====================
 const favoriteList = computed(() =>
-  allFacilities.value.filter(f => favoriteIds.value.includes(f.id))
+  allFacilities.value.filter(f => favoriteIds.value.includes(String(f.id)))
 )
 
 // ==================== 유틸리티 함수 ====================
 function isFavorite(facilityId) {
-  return favoriteIds.value.includes(facilityId)
+  return favoriteIds.value.includes(String(facilityId))
 }
 
-function toggleFavorite(facilityId) {
-  const idx = favoriteIds.value.indexOf(facilityId)
+function toggleFavorite(facilityId, facilityObj = null) {
+  const idStr = String(facilityId)
+  const idx = favoriteIds.value.indexOf(idStr)
   if (idx === -1) {
-    favoriteIds.value.push(facilityId)
+    // add
+    favoriteIds.value.push(idStr)
+
+    // if this facility is not part of allFacilities (e.g. kakao search result),
+    // add the full object so it appears in favoriteList
+    const exists = allFacilities.value.some(f => String(f.id) === idStr)
+    if (!exists && facilityObj) {
+      allFacilities.value.push(facilityObj)
+    }
   } else {
+    // remove
     favoriteIds.value.splice(idx, 1)
   }
   saveFavorites()
@@ -387,6 +410,8 @@ function goToMyLocation() {
 function selectFacility(facility) {
   selectedFacility.value = facility
   isSheetOpen.value = true
+  // adjust loc button when sheet opens
+  setTimeout(updateLocBtnForSheet, 50)
 }
 
 function selectFacilityFromList(facility) {
@@ -397,6 +422,7 @@ function selectFacilityFromList(facility) {
   if (map.value) {
     map.value.setCenter(new kakao.maps.LatLng(facility.lat, facility.lng))
   }
+  setTimeout(updateLocBtnForSheet, 50)
 }
 
 function triggerSearch() {
@@ -541,15 +567,19 @@ function closeSearchSuggestions() {
 
 function toggleSheet() {
   isSheetOpen.value = !isSheetOpen.value
+  // recalc button position after sheet toggles
+  setTimeout(updateLocBtnForSheet, 50)
 }
 
 function handleSheetTouchStart(e) {
   sheetTouchStart.value = Date.now()
   sheetTouchStartY.value = e.touches[0].clientY
+  startLocUpdater()
 }
 
 function handleSheetTouchMove(e) {
-  // 드래그 중 기본 동작 유지
+  // 드래그 중 위치 버튼을 실시간으로 조정
+  updateLocBtnForSheet()
 }
 
 function handleSheetTouchEnd(e) {
@@ -574,13 +604,26 @@ function handleSheetTouchEnd(e) {
       isSheetOpen.value = true
     }
   }
+  setTimeout(updateLocBtnForSheet, 20)
+  stopLocUpdater()
 }
 
 function toggleViewMode() {
   viewMode.value = viewMode.value === 'map' ? 'list' : 'map'
-  if (viewMode.value === 'map') {
-    isSheetOpen.value = true
-  }
+  // Do not auto-open the sheet when switching to map; sheet opens only on selectFacility
+}
+
+function updateLocBtnForSheet() {
+  // compute how much of the sheet is visible from bottom, and place loc button above it
+  const sheet = document.querySelector('.bottom-sheet')
+  if (!sheet) return
+  const rect = sheet.getBoundingClientRect()
+  const viewportH = window.innerHeight || document.documentElement.clientHeight
+  const visibleFromBottom = Math.max(0, viewportH - rect.top)
+  // place button above sheet by LOC_GAP, but never lower than DEFAULT_LOC_BOTTOM
+  const desired = visibleFromBottom > 0 ? visibleFromBottom + LOC_GAP : DEFAULT_LOC_BOTTOM
+  const bottomPx = Math.max(DEFAULT_LOC_BOTTOM, desired)
+  locBtnStyle.value = { bottom: `${bottomPx}px` }
 }
 
 function goBack() {
@@ -645,11 +688,20 @@ onMounted(async () => {
 
     updateVisibleFacilities()
   }, 100)
+  // keep loc button positioned relative to bottom-sheet
+  setTimeout(updateLocBtnForSheet, 200)
+  window.addEventListener('resize', updateLocBtnForSheet)
+  // also listen to bottom-sheet transition end to re-calc position
+  const sheet = document.querySelector('.bottom-sheet')
+  if (sheet) sheet.addEventListener('transitionend', updateLocBtnForSheet)
 })
 
 onBeforeUnmount(() => {
   clearMarkers(kakaoPlaceMarkers.value)
   clearMarkers(publicDataMarkers.value)
+  window.removeEventListener('resize', updateLocBtnForSheet)
+  const sheet = document.querySelector('.bottom-sheet')
+  if (sheet) sheet.removeEventListener('transitionend', updateLocBtnForSheet)
 })
 </script>
 
@@ -669,7 +721,7 @@ onBeforeUnmount(() => {
   top: 0;
   left: 0;
   right: 0;
-  bottom: 78px;
+  bottom: 0;
   overflow: hidden;
   z-index: 1;
 }
@@ -730,7 +782,7 @@ onBeforeUnmount(() => {
   top: 0;
   left: 0;
   right: 0;
-  bottom: 78px;
+  bottom: 0;
   background: white;
   overflow-y: auto;
   z-index: 20;
