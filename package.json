@@ -6,7 +6,7 @@
     "start": "concurrently -n python,backend,frontend -c blue,green,yellow \"npm run start:python\" \"npm run start:backend\" \"npm run start:frontend\"",
 
     "start:python": "python -m uvicorn fitmap_ai.main:app --host 0.0.0.0 --port 8000 --reload",
-    "start:backend": "cd backend && npm install && npm start",
+    "start:backend": "cd backend && npm install && npm run dev",
     "start:frontend": "cd frontend && npm install && npm run dev",
 
     "dev": "concurrently -n python,backend,frontend -c blue,green,yellow \"npm run dev:python\" \"npm run dev:backend\" \"npm run dev:frontend\"",

@@ -155,11 +155,17 @@ onMounted(async () => {
     const res = await fetch(`http://localhost:3000/api/user/${userId}`)
     const data = await res.json()
 
+    console.log("UserEdit - API 응답 데이터:", data) // 디버깅
+
     if (res.ok) {
       userData.value.nickname = data.username || ''
-      userData.value.id = data.email
-      userData.value.height = data.height || ''
-      userData.value.weight = data.weight || ''
+      userData.value.id = data.email || ''
+      userData.value.height = data.height ? String(data.height) : ''
+      userData.value.weight = data.weight ? String(data.weight) : ''
+      
+      console.log("UserEdit - 설정된 userData:", userData.value) // 디버깅
+    } else {
+      console.error('API 오류:', data)
     }
   } catch (error) {
     console.error('회원정보 조회 오류:', error)

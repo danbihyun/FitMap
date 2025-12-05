@@ -4,6 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 import authRoutes from "./routes/auth.js";
+import userRouter from "./routes/user.js";
 import weatherRouter from "./routes/weather.js";
 import facilitiesRouter from "./routes/facilities.js";
 import chatRouter from "./routes/chat.js";
@@ -27,6 +28,7 @@ const publicDir = path.resolve(__dirname, "../public");
 app.use(express.static(publicDir));
 
 app.use("/auth", authRoutes);
+app.use("/api/user", userRouter);
 app.use("/weather", weatherRouter);
 app.use("/api/facilities", facilitiesRouter);
 app.use("/api/chat", chatRouter);

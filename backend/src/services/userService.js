@@ -1,4 +1,4 @@
-import { prisma } from "../prismaClient.js";
+import prisma from "../prismaClient.js";
 import bcrypt from "bcrypt";
 
 // 회원정보 조회

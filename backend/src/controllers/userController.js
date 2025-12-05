@@ -8,8 +8,12 @@ import {
 // 회원정보 조회
 export const getUserInfo = asyncHandler(async (req, res) => {
   const { userId } = req.params;
+  
+  console.log("getUserInfo 호출됨, userId:", userId); // 디버깅
 
   const user = await fetchUserInfo(parseInt(userId));
+  
+  console.log("조회된 user 데이터:", user); // 디버깅
 
   res.json(user);
 });
