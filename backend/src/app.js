@@ -10,10 +10,7 @@ import chatRouter from "./routes/chat.js";
 import exerciseRouter from "./routes/exercise.js";
 import stretchRouter from "./routes/stretch.js";
 import musicRouter from "./routes/music.js";
-import goalRouter from "./routes/goal.js";
-import workoutRouter from "./routes/workout.js";
-import preferenceRouter from "./routes/preference.js";
-import userRouter from "./routes/user.js";
+import findAccountRouter from "./routes/findAccount.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 
@@ -36,10 +33,7 @@ app.use("/api/chat", chatRouter);
 app.use("/api/exercise", exerciseRouter);
 app.use("/api/stretch", stretchRouter);
 app.use("/api/music", musicRouter);
-app.use("/api/goal", goalRouter);
-app.use("/api/workout", workoutRouter);
-app.use("/api/preference", preferenceRouter);
-app.use("/api/user", userRouter);
+app.use("/api", findAccountRouter);
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(publicDir, "index.html"));

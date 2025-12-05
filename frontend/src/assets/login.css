@@ -8,13 +8,16 @@ body {
   background-color: #fff;
 }
 
+/* 상하 여백 */
+.top-space { height: 60px; }
+.bottom-space { height: 80px; }
+
 /* 컨테이너 */
 .container {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   padding: 0 24px;
   max-width: 500px;
   margin: 0 auto;
@@ -47,10 +50,10 @@ body {
 .input-wrapper {
   display: flex;
   align-items: center;
-  padding: 14px 16px;
-  border: 1px solid #e0e0e0;
+  padding: 18px 24px;
+  border: 1px solid #E8E8E8;
   border-radius: 20px;
-  background-color: #fff;
+  background-color: #FAFAFA;
 }
 
 /* 입력 필드 */
@@ -58,16 +61,20 @@ body {
   flex: 1;
   border: none;
   outline: none;
-  font-size: 14px;
-  color: #949494;
+  font-size: 15px;
+  color: #333;
+  background: transparent;
+}
+
+.input-wrapper input::placeholder {
+  color: #D1D1D1;
 }
 
 /* 아이콘 */
 .input-icon {
-  width: 20px;
-  height: 20px;
-  margin-right: 10px;
-  color: #C4C4C4;
+  margin-right: 14px;
+  flex-shrink: 0;
+  opacity: 0.5;
 }
 
 /* 비밀번호 눈 모양 버튼 */
@@ -75,39 +82,35 @@ body {
   background: none;
   border: none;
   cursor: pointer;
-  color: #C4C4C4;
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.eye-icon {
-  width: 20px;
-  height: 20px;
-  color: #C4C4C4;
+  flex-shrink: 0;
+  opacity: 0.5;
 }
 
 /* 버튼 */
 .btn-login {
   width: 100%;
-  padding: 16px;
+  padding: 18px;
   background-color: #89D5C9;
   color: #fff;
   border: none;
   border-radius: 20px;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
-  margin-bottom: 16px;
+  margin-top: 8px;
+  margin-bottom: 20px;
 }
 
 /* 텍스트 버튼 */
 .text-btn {
   background: none;
   border: none;
-  color: #949494;
-  font-size: 13px;
+  color: #B8B8B8;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -122,20 +125,20 @@ body {
 /* 회원가입 텍스트 래퍼 */
 .signup-text-wrap p {
   text-align: center;
-  color: #949494;
-  font-size: 13px;
-  margin: 0 0 12px;
+  color: #A0A0A0;
+  font-size: 14px;
+  margin: 0 0 16px;
 }
 
 /* 회원가입 버튼 */
 .signup-btn {
   width: 100%;
-  padding: 16px;
+  padding: 18px;
   background-color: #fff;
   color: #89D5C9;
-  border: 1px solid #89D5C9;
+  border: 2px solid #89D5C9;
   border-radius: 20px;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -146,45 +149,4 @@ body {
     width: 90px;
     height: 90px;
   }
-}
-
-/* 왼쪽 아이콘 */
-.input-icon {
-  display: flex;
-  align-items: center;
-  color: #C4C4C4;
-  width: 20px;
-  height: 20px;
-  margin-right: 10px;
-}
-
-/* 모든 i 기본 스타일 */
-.input-wrapper i {
-  color: #C4C4C4;
-  font-size: 18px;
-}
-
-/* 눈 버튼 */
-.eye-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-}
-
-/* 눈 아이콘 */
-.eye-btn i {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-  color: #C4C4C4;
-  line-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }

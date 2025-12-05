@@ -76,8 +76,8 @@ const validatePasswordOk = () => {
   }
 }
 
-// ⭐ Step1에서는 입력 데이터만 저장하고 Step2로 이동
-const handleSubmit = (e) => {
+// ⭐⭐⭐ 실제 회원가입 API 호출 부분
+const handleSubmit = async (e) => {
   e.preventDefault()
   validateId()
   validatePassword()
@@ -85,19 +85,40 @@ const handleSubmit = (e) => {
 
   if (isNextDisabled.value) return
 
-  // 입력한 회원가입 정보를 localStorage에 임시 저장
-  localStorage.setItem('signupData', JSON.stringify({
-    email: form.email,
-    password: form.password,
-    username: form.username,
-    gender: form.gender,
-    birth_date: form.birth_date,
-    height: form.height,
-    weight: form.weight,
-  }))
+  try {
+    const res = await fetch("http://localhost:3000/auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: form.email,
+        password: form.password,
+        username: form.username,
+        gender: form.gender,               // 추가
+        birth_date: form.birth_date,       // 추가
+        height: form.height,               // 추가
+        weight: form.weight,               // 추가
+      }),
+    })
 
-  // Step2로 이동 (아직 회원가입 안함)
-  router.push('/signup/step2')
+    const data = await res.json()
+
+    if (!res.ok) {
+      alert(data.error || "회원가입 실패!")
+      return
+    }
+
+    // 회원가입 성공 시 완료 페이지로 이동 (username 전달)
+    router.push({
+      path: '/signup/ok',
+      query: { username: form.username || form.email }
+    })
+
+  } catch (err) {
+    console.error(err)
+    alert("서버 연결 오류!")
+  }
 }
 
 // 다음 버튼 비활성 조건
@@ -143,7 +164,7 @@ const isNextDisabled = computed(() => {
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
             <input v-model="form.username" type="text" placeholder="닉네임"
-              class="w-full outline-none bg-transparent text-[16px]" />
+              class="w-full outline-none bg-transparent text-[16px] placeholder:text-[#C4C4C4]" />
           </div>
         </div>
 
@@ -151,8 +172,8 @@ const isNextDisabled = computed(() => {
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
-            <input v-model="form.email" @input="formatId" @blur="validateId" placeholder="* 아이디"
-              class="w-full outline-none bg-transparent text-[16px]" />
+            <input v-model="form.email" @input="formatId" @blur="validateId" placeholder="아이디"
+              class="w-full outline-none bg-transparent text-[16px] placeholder:text-[#C4C4C4]" />
           </div>
           <p v-if="errors.email" class="absolute left-[35px] bottom-1 text-[11px] text-[#E53935]">
             {{ errors.email }}
@@ -164,16 +185,16 @@ const isNextDisabled = computed(() => {
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
             <input v-model="form.password" :type="showPassword ? 'text' : 'password'" @blur="validatePassword"
-              placeholder="* 비밀번호" class="w-full bg-transparent outline-none text-[16px]" />
+              placeholder="비밀번호" class="w-full bg-transparent outline-none text-[16px] placeholder:text-[#C4C4C4]" />
 
-            <button type="button" class="ml-2 w-6 h-6 text-[#C4C4C4]" @click="showPassword = !showPassword">
-              <svg v-if="showPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+            <button type="button" class="ml-2 flex items-center justify-center" @click="showPassword = !showPassword">
+              <svg v-if="showPassword" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4C4C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
                 <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+              <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4C4C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
               </svg>
             </button>
           </div>
@@ -188,16 +209,16 @@ const isNextDisabled = computed(() => {
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
             <input v-model="form.password_ok" :type="showPasswordOk ? 'text' : 'password'" @blur="validatePasswordOk"
-              placeholder="* 비밀번호 확인" class="w-full bg-transparent outline-none text-[16px]" />
+              placeholder="비밀번호 확인" class="w-full bg-transparent outline-none text-[16px] placeholder:text-[#C4C4C4]" />
 
-            <button type="button" class="ml-2 w-6 h-6 text-[#C4C4C4]" @click="showPasswordOk = !showPasswordOk">
-              <svg v-if="showPasswordOk" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+            <button type="button" class="ml-2 flex items-center justify-center" @click="showPasswordOk = !showPasswordOk">
+              <svg v-if="showPasswordOk" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4C4C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
                 <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+              <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4C4C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
               </svg>
             </button>
           </div>
@@ -228,8 +249,14 @@ const isNextDisabled = computed(() => {
         <div class="relative">
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
-            <input v-model="form.birth_date" type="date" placeholder="생년월일"
-              class="w-full outline-none bg-transparent text-[16px] date-input" />
+            <input 
+              v-model="form.birth_date" 
+              type="date" 
+              class="birth-date-input w-full outline-none bg-transparent text-[16px]"
+              :class="form.birth_date ? 'text-[#757575]' : 'text-[#C4C4C4]'"
+              onfocus="(this.type='date')"
+            />
+            <span v-if="!form.birth_date" class="absolute left-[35px] pointer-events-none text-[16px] text-[#C4C4C4]">생년월일</span>
           </div>
         </div>
 
@@ -238,7 +265,7 @@ const isNextDisabled = computed(() => {
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
             <input v-model="form.height" type="number" min="0" placeholder="키"
-              class="w-full outline-none bg-transparent text-[16px]" />
+              class="w-full outline-none bg-transparent text-[16px] placeholder:text-[#C4C4C4]" />
           </div>
         </div>
 
@@ -247,7 +274,7 @@ const isNextDisabled = computed(() => {
           <div class="h-[60px] w-full max-w-[333px] mx-auto rounded-[20px]
             border border-[#C4C4C4] bg-white flex items-center pl-[35px] pr-6">
             <input v-model="form.weight" type="number" min="0" placeholder="몸무게"
-              class="w-full outline-none bg-transparent text-[16px]" />
+              class="w-full outline-none bg-transparent text-[16px] placeholder:text-[#C4C4C4]" />
           </div>
         </div>
 
@@ -263,4 +290,23 @@ const isNextDisabled = computed(() => {
   </div>
 </template>
 
-<style src="../../assets/signup-step1.css" scoped></style>
+<style scoped>
+.birth-date-input::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.birth-date-input::-webkit-datetime-edit-text,
+.birth-date-input::-webkit-datetime-edit-month-field,
+.birth-date-input::-webkit-datetime-edit-day-field,
+.birth-date-input::-webkit-datetime-edit-year-field {
+  color: transparent;
+}
+
+.birth-date-input:focus::-webkit-datetime-edit-text,
+.birth-date-input:focus::-webkit-datetime-edit-month-field,
+.birth-date-input:focus::-webkit-datetime-edit-day-field,
+.birth-date-input:focus::-webkit-datetime-edit-year-field {
+  color: #757575;
+}
+</style>

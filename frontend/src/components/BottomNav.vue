@@ -4,22 +4,22 @@
     <!-- 홈 -->
     <div
       class="nav-item"
-      :class="{ active: isActive('dashboard') || isActive('DashboardMain') }"
+      :class="{ active: isActive('dashboard') }"
       @click="navigateTo('/dashboard')"
       title="홈"
     >
-      <img :src="isActive('dashboard') || isActive('DashboardMain') ? houseFill : house" class="icon" alt="홈" />
+      <img :src="isActive('dashboard') ? houseFill : house" class="icon" alt="홈" />
       <span class="nav-label">홈</span>
     </div>
 
     <!-- 기록 -->
     <div
       class="nav-item"
-      :class="{ active: isActive('CalendarApp') }"
-      @click="navigateTo('/calendar')"
+      :class="{ active: isActive('Records') }"
+      @click="navigateTo('/records')"
       title="기록"
     >
-      <img :src="isActive('CalendarApp') ? calendarFill : calendar" class="icon" alt="기록" />
+      <img :src="isActive('Records') ? calendarFill : calendar" class="icon" alt="기록" />
       <span class="nav-label">기록</span>
     </div>
 
@@ -37,11 +37,11 @@
     <!-- 마이페이지 -->
     <div
       class="nav-item"
-      :class="{ active: isActive('UserEdit') }"
-      @click="navigateTo('/user/edit')"
+      :class="{ active: isActive('Profile') }"
+      @click="navigateTo('/profile')"
       title="프로필"
     >
-      <img :src="isActive('UserEdit') ? userFill : user" class="icon" alt="프로필" />
+      <img :src="isActive('Profile') ? userFill : user" class="icon" alt="프로필" />
       <span class="nav-label">마이</span>
     </div>
   </nav>
