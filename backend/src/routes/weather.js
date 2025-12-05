@@ -10,6 +10,93 @@ router.get("/test", (req, res) => {
   res.json({ message: "Weather route OK!" });
 });
 
+// 공기질 정보 조회 엔드포인트
+router.get("/air-quality", async (req, res) => {
+  const { lat, lon } = req.query;
+
+  if (!lat || !lon) {
+    return res.status(400).json({ error: "lat, lon are required" });
+  }
+
+  try {
+    const key = process.env.AIR_QUALITY_API_KEY;
+    
+    // 카카오 API로 주소 가져오기
+    const KAKAO_KEY = "e0e699d451a1354fe49775ae1bd795f8";
+    let stationName = "대명동"; // 기본값
+    
+    try {
+      const kakaoResponse = await axios.get('https://dapi.kakao.com/v2/local/geo/coord2address.json', {
+        params: { x: lon, y: lat },
+        headers: { 'Authorization': `KakaoAK ${KAKAO_KEY}` }
+      });
+      
+      if (kakaoResponse.data.documents && kakaoResponse.data.documents.length > 0) {
+        const address = kakaoResponse.data.documents[0].address;
+        // 동 이름 추출 (예: "신암동")
+        const dongName = address.region_3depth_name;
+        if (dongName) {
+          stationName = dongName;
+        }
+      }
+    } catch (kakaoError) {
+      console.warn("Kakao address lookup failed, using default station");
+    }
+
+    console.log(`Using air quality station: ${stationName}`);
+
+    // 측정소의 실시간 대기질 정보 조회
+    const airUrl = `https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getMsrstnAcctoRltmMesureDnsty`;
+    const airResponse = await axios.get(airUrl, {
+      params: {
+        serviceKey: key,
+        stationName: stationName,
+        dataTerm: "DAILY",
+        returnType: "json",
+        numOfRows: 1,
+        pageNo: 1,
+        ver: "1.0"
+      }
+    });
+
+    // console.log("Air Quality Data Response:", JSON.stringify(airResponse.data, null, 2));
+
+    if (!airResponse.data?.response?.body?.items || airResponse.data.response.body.items.length === 0) {
+      return res.status(500).json({ error: "No air quality data available" });
+    }
+
+    const airData = airResponse.data.response.body.items[0];
+    
+    // 통합대기환경지수를 기준으로 등급 판단
+    const khaiGrade = parseInt(airData.khaiGrade || 1);
+    let quality = "good";
+    if (khaiGrade === 1) quality = "verygood";
+    else if (khaiGrade === 2) quality = "good";
+    else if (khaiGrade === 3) quality = "soso";
+    else if (khaiGrade === 4) quality = "bad";
+    else if (khaiGrade >= 5) quality = "verybad";
+
+    res.json({
+      message: "air quality ok",
+      station: stationName,
+      quality: quality,
+      pm10Value: airData.pm10Value,
+      pm25Value: airData.pm25Value,
+      khaiGrade: khaiGrade,
+      rawData: airData
+    });
+
+  } catch (error) {
+    console.error("Air Quality API Error:", error.message);
+    console.error("Error details:", error.response?.data || error);
+    res.status(500).json({ 
+      error: "Failed to fetch air quality",
+      message: error.message,
+      details: error.response?.data 
+    });
+  }
+});
+
 // 실제 기상청 API 호출 엔드포인트
 router.get("/forecast", async (req, res) => {
   const { lat, lon } = req.query;
@@ -43,7 +130,27 @@ router.get("/forecast", async (req, res) => {
       }
     });
 
-    const items = response.data.response.body.items.item;
+    // console.log("KMA API Response:", JSON.stringify(response.data, null, 2));
+
+    // 응답 구조 확인
+    if (!response.data || !response.data.response) {
+      console.error("Invalid API response structure:", response.data);
+      return res.status(500).json({ 
+        error: "Invalid API response",
+        details: response.data 
+      });
+    }
+
+    const body = response.data.response.body;
+    if (!body || !body.items || !body.items.item) {
+      console.error("No items in response:", body);
+      return res.status(500).json({ 
+        error: "No weather data available",
+        details: body 
+      });
+    }
+
+    const items = body.items.item;
 
     res.json({
       message: "weather ok",
@@ -54,8 +161,13 @@ router.get("/forecast", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("KMA API Error:", error);
-    res.status(500).json({ error: "Failed to fetch weather" });
+    console.error("KMA API Error:", error.message);
+    console.error("Error details:", error.response?.data || error);
+    res.status(500).json({ 
+      error: "Failed to fetch weather",
+      message: error.message,
+      details: error.response?.data 
+    });
   }
 });
 
@@ -104,11 +216,24 @@ function getBaseDate() {
   return date.toISOString().slice(0, 10).replace(/-/g, "");
 }
 
-// 기상청 API 시간 계산 (매시각 30분 이후 갱신)
+// 기상청 API 시간 계산 (발표 시각: 02, 05, 08, 11, 14, 17, 20, 23시)
 function getBaseTime() {
   const date = new Date();
   const hour = date.getHours();
-  return (hour < 10 ? `0${hour}` : hour) + "00";
+  
+  // 발표 시각 배열
+  const baseTimes = [2, 5, 8, 11, 14, 17, 20, 23];
+  
+  // 현재 시각보다 이전의 가장 최근 발표 시각 찾기
+  let baseHour = 23; // 기본값 (전날 23시)
+  for (let i = baseTimes.length - 1; i >= 0; i--) {
+    if (hour >= baseTimes[i]) {
+      baseHour = baseTimes[i];
+      break;
+    }
+  }
+  
+  return (baseHour < 10 ? `0${baseHour}` : baseHour) + "00";
 }
 
 export default router;

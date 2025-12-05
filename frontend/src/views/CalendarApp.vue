@@ -235,7 +235,7 @@ export default {
 
         // 🔗 로컬 백엔드
         const BASE_URL = "http://localhost:3000";
-        const USER_ID = 1;
+        const USER_ID = parseInt(localStorage.getItem('user_id')) || 1;
 
         const year = ref(2025);
         const month = ref(12);

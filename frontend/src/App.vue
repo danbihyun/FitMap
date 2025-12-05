@@ -7,7 +7,7 @@ const route = useRoute()
 
 // 하단바를 보여줄 페이지만 지정
 const showBottomNav = computed(() => {
-  return ['CalendarApp', 'DashboardView', 'Chatbot', 'UserEdit'].includes(route.name)
+  return ['CalendarApp', 'HomeView', 'Chatbot', 'UserEdit'].includes(route.name)
 })
 </script>
 

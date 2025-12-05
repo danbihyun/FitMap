@@ -123,7 +123,7 @@ const handleLogin = async () => {
 
     console.log("localStorage 확인:", localStorage.getItem('user_id'))
     alert("로그인 성공!")
-    router.push("/dashboard")  // 로그인 후 이동
+    router.push("/home")  // 로그인 후 이동
   } catch (err) {
     console.error(err)
     alert("서버오류 발생")

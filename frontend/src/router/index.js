@@ -5,7 +5,7 @@ import SignupStep1 from '../components/signup/SignupStep1.vue'
 import SignupStep2 from '../components/signup/SignupStep2.vue'
 import SignupOk from '../components/signup/SignupOk.vue'
 import LoginView from '../views/LoginView.vue'
-import DashboardView from '../views/DashboardView.vue'
+import HomeView from '../views/HomeView.vue'
 import Chatbot from '../views/Chatbot.vue'
 import ExerciseList from '../views/ExerciseList.vue'
 import Stretching from '../views/Stretching.vue'
@@ -58,11 +58,11 @@ const router = createRouter({
       component: SignupOk,
     },
 
-    // ⭐ 로그인 성공 테스트
+    // ⭐ 로그인 성공 후 홈
     {
-      path: '/dashboard',
-      name: 'dashboard',
-      component: DashboardView,
+      path: '/home',
+      name: 'HomeView',
+      component: HomeView,
     },
 
     // ⭐ 챗봇

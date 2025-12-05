@@ -302,7 +302,7 @@ onMounted(() => {
 });
 
 function goBack() {
-  router.push('/dashboard')
+  router.push('/home')
 }
 </script>
 

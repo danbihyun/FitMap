@@ -14,6 +14,8 @@ import stretchRouter from "./routes/stretch.js";
 import musicRouter from "./routes/music.js";
 import findAccountRouter from "./routes/findAccount.js";
 import calendarRouter from "./routes/calendar.js";
+import recommendRouter from "./routes/recommend.js";
+import { startScheduler } from "./scheduler.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 
@@ -40,6 +42,10 @@ app.use("/api/stretch", stretchRouter);
 app.use("/api/music", musicRouter);
 app.use("/api", findAccountRouter);
 app.use("/api", calendarRouter);
+app.use("/api/recommend", recommendRouter);
+
+// 추천 갱신 스케줄러 시작 (매일 새벽 3시 자동 실행)
+startScheduler();
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(publicDir, "index.html"));
