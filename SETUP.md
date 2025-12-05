@@ -14,7 +14,22 @@ git clone <repository-url>
 cd total
 ```
 
-### 2. 전체 설치 및 실행 (한 번에!)
+### 2. 환경 변수 설정 (필수!)
+
+```bash
+# Backend 환경 변수 설정
+cd backend
+copy .env.ex .env
+
+# Frontend 환경 변수 설정
+cd ../frontend
+copy .env.example .env
+
+# 루트로 돌아가기
+cd ..
+```
+
+### 3. 전체 설치 및 실행
 
 ```bash
 # 루트에서 모든 패키지 설치
@@ -22,6 +37,11 @@ npm install
 
 # Python 패키지 설치
 npm run install:python
+
+# Prisma 데이터베이스 설정 (backend 폴더에서)
+cd backend
+npx prisma generate
+cd ..
 
 # 전체 서비스 실행 (Backend + Frontend + Python AI)
 npm start
@@ -60,26 +80,36 @@ npm run dev
 
 ### 500 Internal Server Error 발생 시
 
-1. **Backend 서버가 실행 중인지 확인**
+1. **환경 변수 파일 확인 (가장 중요!)**
+   ```bash
+   # backend/.env 파일이 있는지 확인
+   # 없으면:
+   cd backend
+   copy .env.ex .env
+   
+   # frontend/.env 파일이 있는지 확인
+   # 없으면:
+   cd frontend
+   copy .env.example .env
+   ```
+
+2. **Prisma 재생성**
+   ```bash
+   cd backend
+   npx prisma generate
+   npm run dev
+   ```
+
+3. **Backend 서버가 실행 중인지 확인**
    ```bash
    # backend 폴더에서
    npm run dev
    ```
 
-2. **Python 서비스가 실행 중인지 확인**
+4. **Python 서비스가 실행 중인지 확인**
    ```bash
    # fitmap_ai 폴더에서
    uvicorn main:app --reload --port 8000
-   ```
-
-3. **환경 변수 확인**
-   - `backend/.env` 파일이 존재하는지 확인
-   - `.env.ex`를 `.env`로 복사했는지 확인
-
-4. **데이터베이스 연결 확인**
-   ```bash
-   # backend 폴더에서
-   npx prisma studio
    ```
 
 ### 포트가 이미 사용 중일 때
