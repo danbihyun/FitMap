@@ -80,7 +80,8 @@ async function findId() {
   }
 
   try {
-    const res = await axios.post("http://localhost:3000/api/find-id", { 
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+    const res = await axios.post(`${apiUrl}/api/find-id`, { 
       username: username.value 
     });
 

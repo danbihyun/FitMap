@@ -71,7 +71,8 @@ async function findPw() {
   }
 
   try {
-    const res = await axios.post("http://localhost:3000/api/find-password", {
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+    const res = await axios.post(`${apiUrl}/api/find-password`, {
       email: email.value,
       username: username.value,
     });

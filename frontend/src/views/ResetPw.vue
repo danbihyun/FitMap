@@ -140,7 +140,8 @@ async function submitPw() {
 
   try {
     // 서버 요청
-    await axios.post("http://localhost:3000/api/reset-password", {
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+    await axios.post(`${apiUrl}/api/reset-password`, {
       user_id: Number(route.params.id),
       password: pw1.value
     });
