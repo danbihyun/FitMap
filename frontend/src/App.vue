@@ -1,11 +1,21 @@
 <script setup>
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
+import BottomNav from './components/BottomNav.vue'
+import { computed } from 'vue'
+
+const route = useRoute()
+
+// 하단바를 보여줄 페이지만 지정
+const showBottomNav = computed(() => {
+  return ['CalendarApp', 'DashboardView', 'Chatbot', 'UserEdit'].includes(route.name)
+})
 </script>
 
 <template>
   <div class="app-root">
     <div class="app-shell">
       <RouterView />
+      <BottomNav v-if="showBottomNav" />
     </div>
   </div>
 </template>
@@ -41,7 +51,8 @@ html, body {
 .app-shell {
   position: relative;
   width: 393px;
-  height: 844px;
+  height: 100vh;
+  max-height: 844px;
   background: #ffffff;
   border-radius: 18px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);

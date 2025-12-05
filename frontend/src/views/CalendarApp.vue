@@ -2,11 +2,12 @@
     <div class="app-frame">
         <div class="top-space"></div>
 
+        <!-- 📌 상단 년/월 선택 -->
         <div class="calendar-wrapper">
             <div class="calendar-header month-selector" @click="openDateModal">
                 <span id="currentYear">{{ year }}</span>년
                 <span id="currentMonth">{{ month }}</span>월
-                <span class="month-arrow">▼</span>
+                <img src="/src/icons/chevron-down.svg" class="month-arrow" />
             </div>
 
             <div class="calendar-weekdays">
@@ -41,7 +42,7 @@
                     <div class="goal-date">{{ recordDateKey }} 목표</div>
 
                     <button class="goal-edit-btn" @click="openGoalModal">
-                        <span>✏️</span>
+                        <img src="/src/icons/pencil.svg" alt="edit-goal" />
                         <span>목표 설정</span>
                     </button>
                 </div>
@@ -62,7 +63,7 @@
                     <span id="recordDate">{{ recordDateKey }}</span> 운동 기록
                 </div>
                 <button class="add-btn" @click="startCreate">
-                    ➕
+                    <img src="/src/icons/plus-circle-fill.png" alt="add" />
                 </button>
             </div>
 
@@ -87,17 +88,15 @@
 
                     <div class="today-item-buttons">
                         <button class="edit-btn" @click="startEdit(index)">
-                            ✏️
+                            <img src="/src/icons/pencil.svg" alt="edit" />
                         </button>
                         <button class="delete-btn" @click="deleteRecord(index)">
-                            🗑️
+                            <img src="/src/icons/trash.svg" alt="delete" />
                         </button>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- 네비: 캘린더 자체 하단바 제거하고 공용 하단바 사용 -->
 
         <!-- 📌 운동 추가/수정 모달 -->
         <div :class="['modal', { hidden: !showRecordModal }]" id="recordModal">
@@ -112,10 +111,10 @@
                     <option value="">전체</option>
                     <option
                         v-for="c in categoryOptions"
-                        :key="c"
-                        :value="c"
+                        :key="c.value"
+                        :value="c.value"
                     >
-                        {{ categoryLabel[c] || c }}
+                        {{ c.label }}
                     </option>
                 </select>
 
@@ -214,22 +213,16 @@
             </div>
         </div>
     </div>
-    
-    <BottomNav />
 </template>
 
 <script>
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import axios from "axios";
 import { Chart, registerables } from "chart.js";
-import BottomNav from '@/components/BottomNav.vue';
 Chart.register(...registerables);
 
 export default {
     name: "CalendarApp",
-    components: {
-        BottomNav
-    },
     setup() {
         // 차트 저장소
         const chartMap = new Map();
@@ -272,21 +265,13 @@ export default {
 
         // 운동 검색/카테고리
         const categoryOptions = [
-            "CARDIO",
-            "STRENGTH",
-            "FLEXIBILITY",
-            "BALANCE",
-            "SPORTS",
-            "DAILY_ACTIVITY"
+            { value: "CARDIO", label: "유산소" },
+            { value: "STRENGTH", label: "근력" },
+            { value: "FLEXIBILITY", label: "유연성" },
+            { value: "BALANCE", label: "균형" },
+            { value: "SPORTS", label: "스포츠" },
+            { value: "DAILY_ACTIVITY", label: "일상" }
         ];
-        const categoryLabel = {
-            CARDIO: "유산소",
-            STRENGTH: "근력",
-            FLEXIBILITY: "유연성",
-            BALANCE: "균형",
-            SPORTS: "스포츠",
-            DAILY_ACTIVITY: "일상"
-        };
         const selectedCategory = ref("");
         const searchKeyword = ref("");
 
@@ -297,7 +282,7 @@ export default {
             const kw = searchKeyword.value.trim();
             if (!kw) return [];
             return exerciseMaster.value.filter(ex => {
-                const matchName = ex.type_name.includes(kw);
+                const matchName = ex.name.includes(kw);
                 const matchCat =
                     !selectedCategory.value ||
                     ex.workout_type === selectedCategory.value;
@@ -746,7 +731,7 @@ export default {
                 });
                 exerciseMaster.value = (res.data || []).map(row => ({
                     id: row.type_id,
-                    type_name: row.type_name || row.name,
+                    name: row.type_name || row.name,
                     workout_type: row.workout_type
                 }));
             } catch (e) {
@@ -756,8 +741,8 @@ export default {
 
         const selectExercise = ex => {
             selectedExerciseId.value = ex.id;
-            workoutName.value = ex.type_name;
-            searchKeyword.value = ex.type_name;
+            workoutName.value = ex.name;
+            searchKeyword.value = ex.name;
         };
 
         /* ===================== 차트 ===================== */
@@ -974,7 +959,6 @@ export default {
             saveGoal,
             // 검색/카테고리
             categoryOptions,
-            categoryLabel,
             selectedCategory,
             searchKeyword,
             filteredExercises,
@@ -985,36 +969,41 @@ export default {
 </script>
 
 <style>
-/* 기본 레이아웃 */
+/* ---------------- 기본 레이아웃 ---------------- */
+body {
+    margin: 0;
+    background: #f5f5f5;
+    font-family: "Pretendard", sans-serif;
+}
+
 .app-frame {
     width: 100%;
+    max-width: 393px;
     height: 100%;
     background: #ffffff;
     overflow: hidden;
     position: relative;
     display: flex;
     flex-direction: column;
-    margin: 0;
-    padding: 0 0 78px 0;
     box-sizing: border-box;
+    padding-bottom: 78px;
 }
 
-/* 상단 상태바 */
+/* ---------------- 상단 상태바 ---------------- */
 .top-space {
-    height: 54px;
+    height: 70px;
     width: 100%;
     background: #89d5c9;
+    flex-shrink: 0;
 }
 
-/* 달력 영역 */
+/* ---------------- 달력 영역 ---------------- */
 .calendar-wrapper {
     background: #89d5c9;
-    padding: 20px;
+    padding: 12px 20px 20px 20px;
     color: white;
     flex-shrink: 0;
     border-radius: 0 0 24px 24px;
-    min-height: 220px;
-    z-index: 5;
 }
 
 .calendar-header {
@@ -1026,8 +1015,11 @@ export default {
 }
 
 .month-arrow {
-    font-size: 12px;
+    width: 16px;
+    height: 16px;
     margin-left: 4px;
+    vertical-align: middle;
+    filter: brightness(0) invert(1);
 }
 
 .calendar-weekdays {
@@ -1052,10 +1044,9 @@ export default {
     position: relative;
     cursor: pointer;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 4px;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 5px;
 }
 
 .day.empty-day {
@@ -1071,26 +1062,24 @@ export default {
 
 .day span {
     font-size: 14px;
-    position: relative;
-    z-index: 1;
-    line-height: 1;
 }
 
 .chart-canvas {
-    width: 26px;
-    height: 26px;
-    position: relative;
-    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
-/* 오늘의 운동 기록 */
+/* ---------------- 오늘의 운동 기록 ---------------- */
 .today-list {
     flex: 1;
     overflow-y: auto;
     background: #ffffff;
     padding: 16px;
-    padding-bottom: 90px; /* 하단바 공간 확보 */
-    margin-top: 12px;
+    padding-bottom: 20px;
 }
 
 .today-title-wrap {
@@ -1160,12 +1149,12 @@ export default {
     opacity: 1;
 }
 
-/* 하단 네비 */
+/* ---------------- 하단 네비 ---------------- */
 .bottom-nav {
-    position: fixed;
+    position: absolute;
     left: 0;
     bottom: 0;
-    width: 100%;
+    width: 393px;
     height: 80px;
     background: #89d5c9;
     border-radius: 32px 32px 0 0;
@@ -1184,14 +1173,20 @@ export default {
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    font-size: 24px;
 }
 
-.calendar-icon {
-    font-size: 28px !important;
+.nav-btn img {
+    width: 32px;
+    height: 32px;
+    filter: brightness(0) invert(1);
 }
 
-/* 공통 모달 */
+.calendar-icon img {
+    width: 40px !important;
+    height: 40px !important;
+}
+
+/* ---------------- 공통 모달 ---------------- */
 .modal {
     position: fixed;
     inset: 0;
@@ -1318,7 +1313,7 @@ export default {
     font-size: 22px;
 }
 
-/* 목표 요약 박스 */
+/* ✅ 목표 요약 박스 */
 .goal-summary {
     background: #e8f6f3;
     padding: 16px;
@@ -1326,12 +1321,14 @@ export default {
     margin-bottom: 16px;
 }
 
+/* 상단: 날짜 + 버튼 */
 .goal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
+/* 목표 시간 */
 .goal-minutes {
     font-size: 26px;
     font-weight: bold;
@@ -1340,10 +1337,22 @@ export default {
     margin-bottom: 10px;
 }
 
+/* 총 운동/칼로리 */
 .goal-extra {
     font-size: 15px;
     color: #444;
     line-height: 1.4;
+}
+
+.goal-info .goal-date {
+    font-size: 12px;
+    color: #777;
+}
+
+.goal-info .goal-minutes {
+    font-size: 18px;
+    font-weight: 700;
+    color: #63afa6;
 }
 
 .goal-edit-btn {
@@ -1359,34 +1368,15 @@ export default {
     font-size: 12px;
 }
 
-.add-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    font-size: 32px;
+.goal-edit-btn img {
+    width: 14px;
+    filter: brightness(0) invert(1);
 }
 
-.autocomplete-box {
-    background: #f5f5f5;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    margin-top: 4px;
-    max-height: 150px;
-    overflow-y: auto;
-}
-
-.autocomplete-item {
-    padding: 10px;
-    cursor: pointer;
-    border-bottom: 1px solid #eee;
-}
-
-.autocomplete-item:hover {
-    background: #e8f6f3;
-}
-
-.autocomplete-item:last-child {
-    border-bottom: none;
+/* ✅ 추가 버튼 아이콘 크기 */
+.add-btn img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
 }
 </style>

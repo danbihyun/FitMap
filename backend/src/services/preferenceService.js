@@ -1,4 +1,4 @@
-import { prisma } from "../prismaClient.js";
+import prisma from "../prismaClient.js";
 
 /**
  * 회원가입 시 선호도 설정 (10개 균등 분배)

@@ -76,8 +76,8 @@ const validatePasswordOk = () => {
   }
 }
 
-// ⭐⭐⭐ 실제 회원가입 API 호출 부분
-const handleSubmit = async (e) => {
+// ⭐ Step1에서는 입력 데이터만 저장하고 Step2로 이동
+const handleSubmit = (e) => {
   e.preventDefault()
   validateId()
   validatePassword()
@@ -85,40 +85,20 @@ const handleSubmit = async (e) => {
 
   if (isNextDisabled.value) return
 
-  try {
-    const res = await fetch("http://localhost:3000/auth/register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email: form.email,
-        password: form.password,
-        username: form.username,
-        gender: form.gender,               // 추가
-        birth_date: form.birth_date,       // 추가
-        height: form.height,               // 추가
-        weight: form.weight,               // 추가
-      }),
-    })
+  // 입력한 회원가입 정보를 localStorage에 임시 저장
+  localStorage.setItem('signupData', JSON.stringify({
+    email: form.email,
+    password: form.password,
+    username: form.username,
+    gender: form.gender,
+    birth_date: form.birth_date,
+    height: form.height,
+    weight: form.weight,
+  }))
 
-    const data = await res.json()
-
-    if (!res.ok) {
-      alert(data.error || "회원가입 실패!")
-      return
-    }
-
-    // 회원가입 성공 시 완료 페이지로 이동 (username 전달)
-    router.push({
-      path: '/signup/ok',
-      query: { username: form.username || form.email }
-    })
-
-  } catch (err) {
-    console.error(err)
-    alert("서버 연결 오류!")
-  }
+  // Step2로 이동 (아직 회원가입 안함)
+  // Step2로 이동 (아직 회원가입 안함)
+  router.push('/signup/step2')
 }
 
 // 다음 버튼 비활성 조건
@@ -253,10 +233,7 @@ const isNextDisabled = computed(() => {
               v-model="form.birth_date" 
               type="date" 
               class="birth-date-input w-full outline-none bg-transparent text-[16px]"
-              :class="form.birth_date ? 'text-[#757575]' : 'text-[#C4C4C4]'"
-              onfocus="(this.type='date')"
             />
-            <span v-if="!form.birth_date" class="absolute left-[35px] pointer-events-none text-[16px] text-[#C4C4C4]">생년월일</span>
           </div>
         </div>
 
@@ -292,21 +269,20 @@ const isNextDisabled = computed(() => {
 
 <style scoped>
 .birth-date-input::-webkit-calendar-picker-indicator {
-  opacity: 0.5;
+  filter: invert(70%);
   cursor: pointer;
 }
 
+/* 날짜 텍스트 색상 */
 .birth-date-input::-webkit-datetime-edit-text,
 .birth-date-input::-webkit-datetime-edit-month-field,
 .birth-date-input::-webkit-datetime-edit-day-field,
 .birth-date-input::-webkit-datetime-edit-year-field {
-  color: transparent;
+  color: #949494;
 }
 
-.birth-date-input:focus::-webkit-datetime-edit-text,
-.birth-date-input:focus::-webkit-datetime-edit-month-field,
-.birth-date-input:focus::-webkit-datetime-edit-day-field,
-.birth-date-input:focus::-webkit-datetime-edit-year-field {
-  color: #757575;
+/* 값이 없을 때 placeholder 색상 */
+.birth-date-input:invalid::-webkit-datetime-edit {
+  color: #C4C4C4;
 }
 </style>

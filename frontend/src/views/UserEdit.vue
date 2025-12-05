@@ -179,6 +179,12 @@ const togglePasswordConfirm = () => showPasswordConfirm.value = !showPasswordCon
 // 회원정보 수정
 const handleSubmit = async () => {
   try {
+    // 비밀번호 길이 검증
+    if (userData.value.password && userData.value.password.length < 6) {
+      alert('비밀번호는 최소 6자 이상이어야 합니다.')
+      return
+    }
+
     // 비밀번호 확인
     if (userData.value.password && userData.value.password !== userData.value.passwordConfirm) {
       alert('비밀번호가 일치하지 않습니다.')

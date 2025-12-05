@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-screen bg-[#FDFDFD] flex justify-center overflow-hidden">
-    <div class="w-full min-w-[320px] max-w-[393px] h-screen bg-[#FDFDFD] px-6 flex flex-col">
+  <div class="min-h-screen bg-[#FDFDFD] flex justify-center">
+    <div class="w-full min-w-[320px] max-w-[393px] bg-[#FDFDFD] px-6 flex flex-col" style="height: 100vh;">
       <!-- 상단 헤더 -->
       <header class="pt-8 pb-4 flex items-center gap-2 flex-shrink-0">
         <button type="button" class="w-6 h-6 flex items-center justify-center text-[#949494]" @click="goBack">
@@ -30,7 +30,7 @@
       </div>
 
       <!-- 스크롤 가능한 영역 -->
-      <div class="flex-1 overflow-y-auto pb-4" style="scrollbar-width: thin; scrollbar-color: #C4C4C4 transparent;">
+      <div class="flex-1 overflow-y-auto pb-4 min-h-0" style="scrollbar-width: thin; scrollbar-color: #C4C4C4 transparent;">
         <div class="space-y-[10px] max-w-[333px] mx-auto pb-4">
           <!-- 유산소 운동 -->
           <div @click="selectExercise('cardio')" 
@@ -150,6 +150,7 @@ const goNext = async () => {
     }
 
     const signupData = JSON.parse(signupDataStr)
+    console.log('회원가입 데이터:', signupData)
 
     // 2. 먼저 회원가입 API 호출
     const registerRes = await fetch('http://localhost:3000/auth/register', {
@@ -161,14 +162,18 @@ const goNext = async () => {
     })
 
     const registerData = await registerRes.json()
+    console.log('회원가입 응답:', registerData)
 
     if (!registerRes.ok) {
       alert(registerData.error || '회원가입 실패!')
+      console.error('회원가입 실패:', registerData)
       return
     }
 
     // 3. 회원가입 성공 시 선호도 저장
-    const userId = registerData.userId
+    const userId = registerData.user_id
+    console.log('받은 userId:', userId)
+    
     const preferenceRes = await fetch('http://localhost:3000/api/preference/set', {
       method: 'POST',
       headers: {
