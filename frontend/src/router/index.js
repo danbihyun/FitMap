@@ -7,12 +7,12 @@ import DashboardView from '../views/DashboardView.vue'
 import Chatbot from '../views/Chatbot.vue'
 import ExerciseList from '../views/ExerciseList.vue'
 import Stretching from '../views/Stretching.vue'
-import Records from '../views/Records.vue'
 import Stats from '../views/Stats.vue'
-import Profile from '../views/Profile.vue'
 import FindId from '../views/FindId.vue'
 import FindPw from '../views/FindPw.vue'
 import ResetPw from '../views/ResetPw.vue'
+import CalendarApp from '../views/CalendarApp.vue'
+import UserEdit from '../views/UserEdit.vue'
 
 // ⭐ 지도 페이지 import
 import FacilityMap from '../views/FacilityMap.vue'
@@ -62,6 +62,20 @@ const router = createRouter({
       component: Chatbot,
     },
 
+    // ⭐ 캘린더
+    {
+      path: '/calendar',
+      name: 'CalendarApp',
+      component: CalendarApp,
+    },
+
+    // ⭐ 회원정보수정
+    {
+      path: '/user-edit',
+      name: 'UserEdit',
+      component: UserEdit,
+    },
+
     {
       path: '/exercise',
       name: 'ExerciseList',
@@ -73,19 +87,9 @@ const router = createRouter({
       component: Stretching,
     },
     {
-      path: '/records',
-      name: 'Records',
-      component: Records,
-    },
-    {
       path: '/stats',
       name: 'Stats',
       component: Stats,
-    },
-    {
-      path: '/profile',
-      name: 'Profile',
-      component: Profile,
     },
 
     // ⭐ 지도 페이지 (반드시 name은 'FacilityMap' 유지)

@@ -214,16 +214,22 @@
             </div>
         </div>
     </div>
+    
+    <BottomNav />
 </template>
 
 <script>
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import axios from "axios";
 import { Chart, registerables } from "chart.js";
+import BottomNav from '@/components/BottomNav.vue';
 Chart.register(...registerables);
 
 export default {
     name: "CalendarApp",
+    components: {
+        BottomNav
+    },
     setup() {
         // 차트 저장소
         const chartMap = new Map();
@@ -1081,7 +1087,7 @@ export default {
     overflow-y: auto;
     background: #ffffff;
     padding: 16px;
-    padding-bottom: 50px;
+    padding-bottom: 90px; /* 하단바 공간 확보 */
     margin-top: 12px;
 }
 

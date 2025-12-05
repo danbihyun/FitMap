@@ -12,15 +12,15 @@
       <span class="nav-label">홈</span>
     </div>
 
-    <!-- 기록 -->
+    <!-- 캘린더 -->
     <div
       class="nav-item"
-      :class="{ active: isActive('Records') }"
-      @click="navigateTo('/records')"
-      title="기록"
+      :class="{ active: isActive('CalendarApp') }"
+      @click="navigateTo('/calendar')"
+      title="캘린더"
     >
-      <img :src="isActive('Records') ? calendarFill : calendar" class="icon" alt="기록" />
-      <span class="nav-label">기록</span>
+      <img :src="isActive('CalendarApp') ? calendarFill : calendar" class="icon" alt="캘린더" />
+      <span class="nav-label">캘린더</span>
     </div>
 
     <!-- 챗봇 -->
@@ -34,15 +34,15 @@
       <span class="nav-label">챗봇</span>
     </div>
 
-    <!-- 마이페이지 -->
+    <!-- 회원정보수정 -->
     <div
       class="nav-item"
-      :class="{ active: isActive('Profile') }"
-      @click="navigateTo('/profile')"
-      title="프로필"
+      :class="{ active: isActive('UserEdit') }"
+      @click="navigateTo('/user-edit')"
+      title="회원정보수정"
     >
-      <img :src="isActive('Profile') ? userFill : user" class="icon" alt="프로필" />
-      <span class="nav-label">마이</span>
+      <img :src="isActive('UserEdit') ? userFill : user" class="icon" alt="회원정보수정" />
+      <span class="nav-label">내정보</span>
     </div>
   </nav>
 </template>

@@ -115,11 +115,14 @@
       </div>
     </div>
   </div>
+  
+  <BottomNav />
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import BottomNav from '@/components/BottomNav.vue'
 
 const router = useRouter()
 
@@ -139,10 +142,13 @@ const modalType = ref(null)
 // 회원정보 불러오기
 onMounted(async () => {
   try {
-    const userId = localStorage.getItem('userId')
+    const userId = localStorage.getItem('user_id')
+    console.log("UserEdit - localStorage의 user_id:", userId) // 디버깅
+    console.log("UserEdit - localStorage 전체:", localStorage) // 디버깅
+    
     if (!userId) {
       alert('로그인이 필요합니다.')
-      router.push('/')
+      router.push('/login')
       return
     }
 
@@ -173,7 +179,7 @@ const handleSubmit = async () => {
       return
     }
 
-    const userId = localStorage.getItem('userId')
+    const userId = localStorage.getItem('user_id')
     const updateData = {
       username: userData.value.nickname,
       height: userData.value.height ? parseFloat(userData.value.height) : null,
@@ -210,14 +216,16 @@ const handleSubmit = async () => {
 
 // 로그아웃
 const confirmLogout = () => {
-  localStorage.removeItem('userId')
-  router.push('/')
+  localStorage.removeItem('user_id')
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('refresh_token')
+  router.push('/login')
 }
 
 // 회원탈퇴
 const confirmDelete = async () => {
   try {
-    const userId = localStorage.getItem('userId')
+    const userId = localStorage.getItem('user_id')
     const res = await fetch(`http://localhost:3000/api/user/${userId}`, {
       method: 'DELETE',
     })
@@ -240,8 +248,8 @@ const openDeleteSecondModal = () => modalType.value = 'delete2'
 const closeModal = () => modalType.value = null
 
 const goToLogin = () => {
-  localStorage.removeItem('userId')
-  router.push('/')
+  localStorage.clear()
+  router.push('/login')
 }
 </script>
 

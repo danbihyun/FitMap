@@ -105,6 +105,23 @@ const handleLogin = async () => {
       return
     }
 
+    console.log("로그인 응답 데이터:", data) // 디버깅용
+
+    // 로그인 성공 시 user_id 저장
+    if (data.user_id) {
+      localStorage.setItem('user_id', data.user_id)
+      console.log("user_id 저장됨:", data.user_id)
+    } else {
+      console.error("user_id가 응답에 없음:", data)
+    }
+    if (data.access_token) {
+      localStorage.setItem('access_token', data.access_token)
+    }
+    if (data.refresh_token) {
+      localStorage.setItem('refresh_token', data.refresh_token)
+    }
+
+    console.log("localStorage 확인:", localStorage.getItem('user_id'))
     alert("로그인 성공!")
     router.push("/dashboard")  // 로그인 후 이동
   } catch (err) {
@@ -130,3 +147,9 @@ const goFindPw = () => {
 </script>
 
 <style src="../assets/login.css"></style>
+
+<style scoped>
+.top-space {
+  background-color: #ffffff;
+}
+</style>
