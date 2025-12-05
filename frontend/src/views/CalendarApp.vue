@@ -1052,9 +1052,10 @@ export default {
     position: relative;
     cursor: pointer;
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding-top: 5px;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 4px;
 }
 
 .day.empty-day {
@@ -1070,15 +1071,16 @@ export default {
 
 .day span {
     font-size: 14px;
+    position: relative;
+    z-index: 1;
+    line-height: 1;
 }
 
 .chart-canvas {
-    width: 32px;
-    height: 32px;
-    position: absolute;
-    bottom: 8px;
-    left: 50%;
-    transform: translateX(-50%);
+    width: 26px;
+    height: 26px;
+    position: relative;
+    flex-shrink: 0;
 }
 
 /* 오늘의 운동 기록 */
