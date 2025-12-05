@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from ..services.stretch import fetch_stretching, fetch_stretch_detail
+from services.stretch import fetch_stretching, fetch_stretch_detail
 
 router = APIRouter(prefix="/stretch", tags=["stretch"])
 

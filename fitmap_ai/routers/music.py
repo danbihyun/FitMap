@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from ..services.deezer import fetch_deezer_recommendations, fallback_music
+from services.deezer import fetch_deezer_recommendations, fallback_music
 
 router = APIRouter(prefix="/music", tags=["music"])
 

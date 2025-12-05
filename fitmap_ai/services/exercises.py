@@ -1,5 +1,5 @@
 from typing import Dict, List
-from ..database.connection import get_connection
+from database.connection import get_connection
 
 def fetch_exercises_by_body() -> Dict[str, List[dict]]:
     query = """

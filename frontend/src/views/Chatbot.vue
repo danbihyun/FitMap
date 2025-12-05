@@ -1,24 +1,35 @@
 <template>
   <div class="chat-page">
+    <header class="top-bar">
+      <div class="top-meta">
+        <button class="icon-btn" @click="goBack">
+          <img :src="arrowIcon" alt="뒤로가기" />
+        </button>
+        <span class="top-breadcrumb">챗봇</span>
+      </div>
+    </header>
+
+    <div class="date-chip">{{ todayLabel }}</div>
+
     <div class="chat-container">
       <div class="messages" ref="messagesRef">
-
         <div
           v-for="(m, idx) in messages"
           :key="idx"
           class="msg-row"
           :class="m.sender"
         >
-          <div class="avatar">
-            <span v-if="m.sender === 'bot'">💙</span>
-            <span v-else>❤️</span>
+          <div class="avatar" :class="m.sender">
+            <img
+              :src="m.sender === 'bot' ? botIcon : userIcon"
+              :alt="m.sender === 'bot' ? '챗봇' : '사용자'"
+            />
           </div>
 
-          <div class="bubble">
+          <div class="bubble" :class="m.sender">
             <pre class="text">{{ m.text }}</pre>
           </div>
         </div>
-
       </div>
 
       <QuickButtons :buttons="currentButtons" @select="onSelect" />
@@ -29,10 +40,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from "vue";
+import { ref, onMounted, nextTick, computed } from "vue";
+import { useRouter } from "vue-router";
 import axios from "axios";
 import QuickButtons from "../components/QuickButtons.vue";
 import BottomNav from "../components/BottomNav.vue";
+import arrowIcon from "../assets/icons/arrow-left.svg";
+import botIcon from "../assets/icons/챗봇아이콘.svg";
+import userIcon from "../assets/icons/마이아이콘.svg";
 
 /* 🔥 영어 → 한국어 매핑 (서버 key 기반, 모두 소문자) */
 const LABEL_KR = {
@@ -48,9 +63,18 @@ const LABEL_KR = {
   chill: "차분",
 };
 
+const router = useRouter();
+
 const messages = ref([]);
 const currentButtons = ref([]);
 const messagesRef = ref(null);
+const todayLabel = computed(() => {
+  const now = new Date();
+  const yy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  return `${yy}년 ${mm}월 ${dd}일`;
+});
 
 const addMessage = async (text, sender = "bot") => {
   messages.value.push({ text, sender });
@@ -73,9 +97,8 @@ async function loadRootMenu() {
 /*                           onSelect                          */
 /* ---------------------------------------------------------- */
 async function onSelect(btn) {
-
   /* 1. 운동 리스트 */
-  if (btn.id === 1 || btn.label === "운동 리스트") {
+  if (btn.id === 1 && !btn.type) {
     await addMessage("운동 리스트", "user");
     const res = await axios.get("/api/exercise/menu");
     await addMessage("두 가지 보기 방식이 있어요.", "bot");
@@ -84,7 +107,7 @@ async function onSelect(btn) {
   }
 
   /* 2. 스트레칭 */
-  if (btn.id === 2 || btn.label === "스트레칭") {
+  if (btn.id === 2 && !btn.type) {
     await addMessage("스트레칭 알려줘", "user");
     const res = await axios.get("/api/stretch/body-parts");
     await addMessage("어느 부위를 풀까요?", "bot");
@@ -96,7 +119,7 @@ async function onSelect(btn) {
   }
 
   /* 3. 노래 추천 → 운동 종류 선택 */
-  if (btn.id === 3 || btn.label === "노래 추천") {
+  if (btn.id === 3 && !btn.type) {
     await addMessage("노래 추천해줘", "user");
     const res = await axios.get("/api/music/types");
 
@@ -269,8 +292,6 @@ ${s.description}
 
   /* 메인 */
   if (btn.id === "home") {
-    messages.value = [];
-    currentButtons.value = [];
     await loadRootMenu();
     return;
   }
@@ -279,22 +300,78 @@ ${s.description}
 onMounted(() => {
   loadRootMenu();
 });
+
+function goBack() {
+  router.back();
+}
 </script>
 
 <style scoped>
-/* CSS 동일 */
 .chat-page {
-  max-width: 430px;
-  margin: 0 auto;
-  min-height: 100vh;
-  padding: 12px 12px 80px;
-  background: #ffffff;
+  height: 100%;
+  padding: 54px 16px 88px;
+  background: linear-gradient(180deg, #ffffff 0%, #f9fbfa 100%);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.top-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0 4px;
+}
+
+.top-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #7f888c;
+  font-size: 13px;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-btn img {
+  width: 20px;
+  height: 20px;
+  filter: brightness(0) saturate(100%) invert(52%) sepia(5%) saturate(455%) hue-rotate(131deg) brightness(90%) contrast(87%);
+}
+
+.top-breadcrumb {
+  font-weight: 500;
+}
+
+.date-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #f0f3f2;
+  color: #606466;
+  font-size: 12px;
+  margin-top: 0;
+  margin-bottom: 16px;
 }
 
 .chat-container {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 100px);
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
 }
 
 .messages {
@@ -302,14 +379,16 @@ onMounted(() => {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-bottom: 8px;
+  gap: 12px;
+  padding-right: 4px;
+  min-width: 0;
 }
 
 .msg-row {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .msg-row.user {
@@ -317,32 +396,63 @@ onMounted(() => {
 }
 
 .avatar {
-  width: 40px;
-  height: 40px;
-  background: #ffffff;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
-  box-shadow: 0 0 4px rgba(0,0,0,0.15);
+  background: #e8f5f2;
+  box-shadow: inset 0 0 0 1px #d7ebe6;
+  overflow: hidden;
+}
+
+.avatar img {
+  object-fit: contain;
+}
+
+.avatar.bot img {
+  width: 17.5px;
+  height: 20.12px;
+}
+
+.avatar.user img {
+  width: 14.58px;
+  height: 18.75px;
 }
 
 .bubble {
-  max-width: 85%;
+  max-width: calc(100% - 60px);
   padding: 12px 16px;
-  border-radius: 18px;
-  background: #f2f6f7;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e6edeb;
   white-space: pre-wrap;
   overflow-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  color: #3c4042;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+}
+
+.bubble.user {
+  background: #89d5c9;
+  border-color: #89d5c9;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(137, 213, 201, 0.32);
 }
 
 .msg-row.user .bubble {
-  background: #8edacd;
+  border-top-right-radius: 6px;
 }
 
 .text {
   margin: 0;
   font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  font-family: "Pretendard", "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 </style>

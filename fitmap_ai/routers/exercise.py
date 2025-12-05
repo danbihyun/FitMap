@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from ..services.exercises import (
+from services.exercises import (
     fetch_exercises_by_body,
     fetch_exercises_by_category,
     fetch_exercise_detail,
