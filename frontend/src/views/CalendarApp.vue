@@ -988,14 +988,14 @@ export default {
 /* 기본 레이아웃 */
 .app-frame {
     width: 100%;
-    height: 100vh;
+    height: 100%;
     background: #ffffff;
     overflow: hidden;
     position: relative;
     display: flex;
     flex-direction: column;
     margin: 0;
-    padding: 0;
+    padding: 0 0 78px 0;
     box-sizing: border-box;
 }
 

@@ -203,7 +203,7 @@
 
 /* ===================== 하단 시트 ===================== */
 .bottom-sheet {
-  position: fixed;
+  position: absolute;
   left: 0;
   right: 0;
   bottom: 0;

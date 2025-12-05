@@ -408,6 +408,7 @@ function goToMyLocation() {
 }
 
 function selectFacility(facility) {
+  console.log('selectFacility called:', facility)
   selectedFacility.value = facility
   isSheetOpen.value = true
   // adjust loc button when sheet opens

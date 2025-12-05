@@ -3,8 +3,10 @@ import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <div class="app-wrapper">
-    <RouterView />
+  <div class="app-root">
+    <div class="app-shell">
+      <RouterView />
+    </div>
   </div>
 </template>
 
@@ -19,7 +21,6 @@ html, body {
   width: 100vw;
   height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background: #f5f5f5;
   overflow: hidden;
 }
 
@@ -28,24 +29,35 @@ html, body {
   height: 100vh;
 }
 
-.app-wrapper {
-  width: 100vw;
-  height: 100vh;
-  max-width: 430px;
-  margin: 0 auto;
-  position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
+.app-root {
+  min-height: 100vh;
+  background: #f5f7f6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 0;
+}
+
+.app-shell {
+  position: relative;
+  width: 393px;
+  height: 844px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
   overflow: hidden;
-  background: white;
-  box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
 }
 
 @media (max-width: 430px) {
-  .app-wrapper {
-    max-width: 100vw;
+  .app-shell {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
     box-shadow: none;
+  }
+  
+  .app-root {
+    padding: 0;
   }
 }
 </style>

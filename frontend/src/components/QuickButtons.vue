@@ -34,7 +34,7 @@ defineEmits(["select"]);
 .quick-btn {
   flex: 0 0 auto;
   text-align: left;
-  padding: 12px 16px;
+  padding: 10px 16px;
   border-radius: 12px;
   border: none;
   background: #89d5c9;

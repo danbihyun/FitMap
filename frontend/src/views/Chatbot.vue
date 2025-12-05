@@ -302,33 +302,45 @@ onMounted(() => {
 });
 
 function goBack() {
-  router.back();
+  router.push('/dashboard')
 }
 </script>
 
 <style scoped>
 .chat-page {
   height: 100%;
-  padding: 54px 16px 88px;
+  padding: 0;
   background: linear-gradient(180deg, #ffffff 0%, #f9fbfa 100%);
   display: flex;
   flex-direction: column;
   position: relative;
+  box-sizing: border-box;
 }
 
-.top-bar {
+.chat-page .top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 4px 0 4px;
+  padding: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f9fbfa 100%);
+  z-index: 10;
+  align-items: flex-start;
 }
 
-.top-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #7f888c;
-  font-size: 13px;
+.chat-page .top-meta {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  color: #212121 !important;
+  font-size: 14px !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: auto !important;
+  margin-top: 16px !important;
 }
 
 .icon-btn {
@@ -351,27 +363,29 @@ function goBack() {
 
 .top-breadcrumb {
   font-weight: 500;
+  text-align: left;
 }
 
 .date-chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 12px;
-  border-radius: 12px;
-  background: #f0f3f2;
-  color: #606466;
-  font-size: 12px;
-  margin-top: 0;
-  margin-bottom: 16px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: #F5F5F5;
+  color: #666666;
+  font-size: 13px;
+  margin: 90px auto 16px;
+  width: fit-content;
 }
 
 .chat-container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   flex: 1;
   min-height: 0;
+  padding: 0 16px 78px;
 }
 
 .messages {
