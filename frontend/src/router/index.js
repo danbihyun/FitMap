@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import Splash from '../views/Splash.vue'
 import SignupStep1 from '../components/signup/SignupStep1.vue'
 import SignupOk from '../components/signup/SignupOk.vue'
 import LoginView from '../views/LoginView.vue'
@@ -21,10 +22,11 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
 
   routes: [
-    // ⭐ 기본("/") → 로그인
+    // ⭐ 기본("/") → 스플래시
     {
       path: '/',
-      redirect: '/login',
+      name: 'Splash',
+      component: Splash,
     },
 
     // ⭐ 로그인
