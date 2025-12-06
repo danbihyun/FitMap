@@ -28,3 +28,7 @@ Thumbs.db
 *.swp
 *.swo
 
+# Capacitor (자동 생성 폴더)
+frontend/android/
+frontend/ios/
+
