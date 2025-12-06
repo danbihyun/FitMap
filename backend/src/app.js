@@ -53,8 +53,14 @@ app.use(express.static(publicDir, {
   }
 }));
 
-// SPA fallback - 모든 비-API 요청을 index.html로 리다이렉트
-app.get('*', (req, res) => {
+// SPA fallback - 정적 파일이 아닌 경우에만 index.html 반환
+app.get('*', (req, res, next) => {
+  // 정적 파일 요청은 건너뜀
+  if (req.path.startsWith('/assets/') || 
+      req.path.startsWith('/images/') || 
+      req.path.includes('.')) {
+    return next();
+  }
   res.sendFile(path.join(publicDir, 'index.html'));
 });
 
