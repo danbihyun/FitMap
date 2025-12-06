@@ -19,7 +19,8 @@
     <script>
       (function() {
         // 카카오 지도 API 키 (환경변수에서 읽음)
-        const apiKey = import.meta.env.VITE_KAKAO_MAP_KEY || '84acc9948fcdf1873b66974cabcae962';
+        // Vite가 빌드 시 대체하는 플레이스홀더 사용 (import.meta 미사용)
+        const apiKey = '%VITE_KAKAO_MAP_KEY%' || '84acc9948fcdf1873b66974cabcae962';
         const script = document.createElement('script');
         script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${apiKey}&libraries=services`;
         script.async = false;
