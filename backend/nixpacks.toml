@@ -8,7 +8,7 @@ cmds = [
 
 [phases.build]
 cmds = [
-  "npm run generate || true"
+  "npx prisma generate --schema=./prisma/schema.prisma || true"
 ]
 
 [start]
