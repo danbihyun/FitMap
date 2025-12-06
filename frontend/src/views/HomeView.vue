@@ -640,7 +640,7 @@
 
                 <div class="flex items-center gap-2">
                   <img
-                    :src="`/src/assets/icons/weather/${weatherData.airQuality}.svg`"
+                    :src="`/images/weather/${weatherData.airQuality}.svg`"
                     class="w-[20px] h-[20px] max-[360px]:w-[18px] max-[360px]:h-[18px] max-[340px]:w-[16px] max-[340px]:h-[16px]"
                   />
                   <span>공기질 {{ airQualityLabel }}</span>
@@ -909,7 +909,7 @@ const airQualityLabel = computed(() => {
 const handleImageError = (e) => {
   console.error('이미지 로드 실패:', e.target.src)
   // 기본 이미지로 대체
-  e.target.src = '/src/assets/icons/weather/1.svg'
+  e.target.src = '/images/weather/1.svg'
 }
 
 // 운동 데이터 로드
