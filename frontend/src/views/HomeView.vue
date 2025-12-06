@@ -475,7 +475,7 @@
 </style>
 
 <template>
-  <div class="w-full h-full bg-[#89D5C9] overflow-y-auto overflow-x-hidden relative pb-[100px]">
+  <div class="w-full h-full bg-[#89D5C9] overflow-hidden relative">
     <!-- 지도 플로팅 버튼 -->
     <button @click="goToMap" class="map-btn" type="button" aria-label="지도 보기">
       <img src="@/assets/map.png" alt="map" />
@@ -553,10 +553,11 @@
       <!-- ====================================================== -->
       <!-- ========== 2. 바텀 시트 (스크롤 업/다운 패널) ========== -->
       <div
-        class="relative w-full rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] mt-4"
+        class="absolute left-1/2 bottom-0 w-full max-w-[430px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10"
         :style="{
           background: 'linear-gradient(180deg, #F4FFFD 56.25%, #CCFFF7 100%)',
-          minHeight: '602px'
+          height: 'calc(100vh - 330px)',
+          maxHeight: '602px'
         }"
       >
         <!-- 오늘의 추천 운동 -->
@@ -570,8 +571,8 @@
         <!-- 손잡이 -->
         <div class="drag-handle"></div>
 
-        <!-- 컨텐츠 영역 -->
-        <div class="pt-3 pb-4">
+        <!-- 컨텐츠 영역 - 스크롤 가능 -->
+        <div class="pt-3 pb-4 h-full overflow-y-auto">
           <!-- 🔹 여기에 추가! (바텀시트 펼침 기준 위에서 174px) -->
           <div
             class="absolute w-[353px] h-[0px] left-1/2 -translate-x-1/2 border border-[#D0EDE8]"
