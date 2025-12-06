@@ -100,6 +100,7 @@ async function findPw() {
 /* 상단 여백 */
 .top-space {
   height: 40px;
+  background: white;
 }
 
 /* 헤더 */
@@ -108,6 +109,9 @@ async function findPw() {
   align-items: center;
   padding: 0 20px;
   margin-top: 4px;
+  background: white;
+  position: relative;
+  z-index: 10;
 }
 
 .back-icon {
