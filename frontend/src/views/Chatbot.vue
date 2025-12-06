@@ -68,6 +68,7 @@ const router = useRouter();
 const messages = ref([]);
 const currentButtons = ref([]);
 const messagesRef = ref(null);
+const toArray = (val) => (Array.isArray(val) ? val : []); // 배열이 아니면 빈 배열
 const todayLabel = computed(() => {
   const now = new Date();
   const yy = now.getFullYear();
@@ -87,9 +88,10 @@ const addMessage = async (text, sender = "bot") => {
 async function loadRootMenu() {
   try {
     const res = await axios.get("/api/chat/start");
-    addMessage(res.data.message, "bot");
-    if (res.data.options && Array.isArray(res.data.options)) {
-      currentButtons.value = res.data.options.map((o) => ({
+    addMessage(res.data?.message || '안녕하세요!', "bot");
+    const options = toArray(res.data?.options);
+    if (options.length) {
+      currentButtons.value = options.map((o) => ({
         label: o.label,
         id: o.id,
       }));
@@ -113,7 +115,8 @@ async function onSelect(btn) {
     try {
       const res = await axios.get("/api/exercise/menu");
       await addMessage("두 가지 보기 방식이 있어요.", "bot");
-      currentButtons.value = (res.data?.options || []).map((o) => ({
+      const options = toArray(res.data?.options);
+      currentButtons.value = options.map((o) => ({
         label: o.label || o.name,
         id: o.id,
         ...o
@@ -134,7 +137,8 @@ async function onSelect(btn) {
     try {
       const res = await axios.get("/api/stretch/body-parts");
       await addMessage("어느 부위를 풀까요?", "bot");
-      currentButtons.value = (res.data?.parts || []).map((p) => ({
+      const parts = toArray(res.data?.parts);
+      currentButtons.value = parts.map((p) => ({
         label: p,
         type: "stretch-part",
       }));
@@ -153,7 +157,7 @@ async function onSelect(btn) {
 
       await addMessage("운동 종류를 골라주세요.", "bot");
 
-      const types = res.data?.types || [];
+      const types = toArray(res.data?.types);
       currentButtons.value = types.map((t) => ({
         label: LABEL_KR[t.key] || t.label,
         category: t.key,
@@ -178,7 +182,7 @@ async function onSelect(btn) {
     try {
       const res = await axios.get("/api/exercise/body-parts");
       await addMessage("어느 부위를 보고 싶나요?", "bot");
-      const parts = res.data?.parts || [];
+      const parts = toArray(res.data?.parts);
       currentButtons.value = parts.map((p) => ({
         label: p,
         type: "exercise-part",
@@ -201,7 +205,7 @@ async function onSelect(btn) {
     try {
       const res = await axios.get("/api/exercise/categories");
       await addMessage("어떤 종류를 볼까요?", "bot");
-      const categories = res.data?.categories || [];
+      const categories = toArray(res.data?.categories);
       currentButtons.value = categories.map((c) => ({
         label: c,
         type: "exercise-category",
@@ -228,7 +232,7 @@ async function onSelect(btn) {
       await addMessage(`${btn.label} 운동 보여줘`, "user");
       await addMessage(`${btn.label} 관련 운동들이에요.`, "bot");
 
-      const items = res.data?.items || [];
+      const items = toArray(res.data?.items);
       currentButtons.value = items.map((i) => ({
         label: i.name,
         type: "exercise-detail",
@@ -255,7 +259,7 @@ async function onSelect(btn) {
       await addMessage(`${btn.label} 운동 보여줘`, "user");
       await addMessage(`${btn.label} 관련 운동입니다.`, "bot");
 
-      const items = res.data?.items || [];
+      const items = toArray(res.data?.items);
       currentButtons.value = items.map((i) => ({
         label: i.name,
         type: "exercise-detail",
@@ -314,7 +318,7 @@ ${d.description}
       await addMessage(`${btn.label} 스트레칭 보여줘`, "user");
       await addMessage(`${btn.label} 스트레칭 목록입니다.`, "bot");
 
-      const items = res.data?.items || [];
+      const items = toArray(res.data?.items);
       currentButtons.value = items.map((i) => ({
         label: i.name,
         type: "stretch-detail",
@@ -368,7 +372,7 @@ ${s.description}
       await addMessage(`${LABEL_KR[btn.category]} 음악`, "user");
       await addMessage("분위기를 골라주세요!", "bot");
 
-      const moods = res.data?.moods || [];
+      const moods = toArray(res.data?.moods);
       currentButtons.value = moods.map((m) => ({
         label: LABEL_KR[m.key] || m.label,
         category: btn.category,
@@ -399,7 +403,7 @@ ${s.description}
         mood: btn.mood,
       });
 
-      const tracks = res.data?.tracks || [];
+      const tracks = toArray(res.data?.tracks);
       const txt = tracks.map((t) => `• ${t.title} — ${t.artist}`).join("\n");
       await addMessage("추천 음악이에요:\n\n" + (txt || '추천 결과가 없습니다.'), "bot");
 
