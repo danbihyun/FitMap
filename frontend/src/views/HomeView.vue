@@ -561,10 +561,10 @@
         }"
         @wheel="onWheel"
       >
-        <!-- 안내 멘트 -->
-        <p class="today-guide" v-if="showGuide">아래로 내려 오늘의 운동 목표를 확인하세요!</p>
+        <!-- 안내 멘트 (바텀시트가 위로 올라와 있을 때만 표시) -->
+        <p class="today-guide" v-if="showGuide && sheetTranslateY < 200">아래로 내려 오늘의 운동 목표를 확인하세요!</p>
         <img
-          v-if="showGuide"
+          v-if="showGuide && sheetTranslateY < 200"
           src="@/assets/icons/calendar_info/down-arrow.svg"
           alt="down arrow"
           class="down-arrow"
@@ -582,7 +582,7 @@
         <div class="drag-handle" @mousedown="onDragStart" @touchstart.passive="onDragStart"></div>
 
         <!-- 드래그 가능한 영역(손잡이 + 날씨 카드) -->
-        <div class="pt-3 pb-24" @mousedown="onDragStart" @touchstart="onDragStart">
+        <div class="pt-3 pb-40 overflow-y-auto" @mousedown="onDragStart" @touchstart="onDragStart" style="max-height: calc(100% - 12px);">
           <!-- 🔹 여기에 추가! (바텀시트 펼침 기준 위에서 174px) -->
           <div
             class="absolute w-[353px] h-[0px] left-1/2 -translate-x-1/2 border border-[#D0EDE8]"
