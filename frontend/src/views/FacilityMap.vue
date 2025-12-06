@@ -106,7 +106,7 @@
             <div class="extra-value">{{ selectedFacility.tel }}</div>
           </div>
 
-          <button class="btn-close" @click="selectedFacility = null">닫기</button>
+          <button class="btn-close" @click="closeFacilityDetail">닫기</button>
         </div>
       </div>
     </div>
@@ -373,6 +373,12 @@ function selectFacility(facility) {
   selectedFacility.value = facility
   isSheetOpen.value = true
   // adjust loc button when sheet opens
+  setTimeout(updateLocBtnForSheet, 50)
+}
+
+function closeFacilityDetail() {
+  selectedFacility.value = null
+  isSheetOpen.value = false
   setTimeout(updateLocBtnForSheet, 50)
 }
 
