@@ -1158,14 +1158,14 @@ const loadWeatherData = async () => {
 }
 
 // 바텀시트가 아래로 내려갈 최대 거리 (화면 크기에 따라 동적 계산)
-// 모바일(800px 이하): 최대 올림 170px, 최대 내림 590px, 초기값 130px
-// 데스크톱(800px 초과): 최대 올림 120px, 최대 내림 500px, 초기값 500px (최대값과 동일)
+// 모바일(800px 이하): 최대 올림 130px, 최대 내림 590px, 초기값 130px
+// 데스크톱(800px 초과): 최대 올림 120px, 최대 내림 500px, 초기값 120px
 const isMobile = computed(() => window.innerHeight <= 800)
-const maxUpOffset = computed(() => isMobile.value ? 170 : 120)
+const maxUpOffset = computed(() => isMobile.value ? 130 : 120)
 const collapsedOffset = computed(() => isMobile.value ? 590 : 500)
 
-// 현재 translateY 값 (모바일: 130 초기, 데스크톱: 500 초기)
-const sheetTranslateY = ref(computed(() => isMobile.value ? 130 : 500))
+// 현재 translateY 값 (모바일: 130 초기, 데스크톱: 120 초기)
+const sheetTranslateY = ref(computed(() => isMobile.value ? 130 : 120))
 
 // 드래그 상태
 const isDragging = ref(false)
