@@ -1160,8 +1160,8 @@ const loadWeatherData = async () => {
 // 바텀시트가 아래로 내려갈 최대 거리 (접힌 상태 offset)
 const collapsedOffset = 500 // px - 화면 바닥까지 스크롤 가능
 
-// 현재 translateY 값 (150 = 초기 위치, 0 = 첫 사진 정도, 500 = 화면 바닥)
-const sheetTranslateY = ref(150)
+// 현재 translateY 값 (120 = 초기 위치, 0 = 첫 사진 정도, 500 = 화면 바닥)
+const sheetTranslateY = ref(120)
 
 // 드래그 상태
 const isDragging = ref(false)
@@ -1206,8 +1206,14 @@ const onDragEnd = () => {
   if (!isDragging.value) return
   isDragging.value = false
 
-  const half = collapsedOffset / 2
-  sheetTranslateY.value = sheetTranslateY.value < half ? 0 : collapsedOffset
+  // 스냅 기능: 120px에 가까우면 120으로, 아니면 가장 가까운 위치로
+  if (sheetTranslateY.value < 60) {
+    sheetTranslateY.value = 0
+  } else if (sheetTranslateY.value < 300) {
+    sheetTranslateY.value = 120
+  } else {
+    sheetTranslateY.value = collapsedOffset
+  }
 }
 
 // 캘린더에서 목표 운동 시간이 수정되었을 때 처리
