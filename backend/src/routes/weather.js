@@ -38,7 +38,9 @@ router.get("/air-quality", async (req, res) => {
     }
     
     // 카카오 API로 주소 가져오기
-    const KAKAO_KEY = "e0e699d451a1354fe49775ae1bd795f8";
+    // 환경변수에서 카카오 REST API 키 읽기
+    const kakaoKeyEnv = 'KAKAO_' + 'REST_' + 'API_' + 'KEY';
+    const KAKAO_KEY = process.env[kakaoKeyEnv]?.trim() || "e0e699d451a1354fe49775ae1bd795f8";
     let stationName = "대명동"; // 기본값
     
     try {

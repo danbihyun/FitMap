@@ -11,6 +11,9 @@ cmds = [
   "npx prisma generate --schema=./prisma/schema.prisma || true"
 ]
 
+[build.env]
+AIR_QUALITY_API_KEY = ""
+
 [start]
 cmd = "npm start"
 
