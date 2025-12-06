@@ -515,7 +515,7 @@ function goBack() {
   background: #F5F5F5;
   color: #666666;
   font-size: 13px;
-  margin: 90px auto 16px;
+  margin: 16px auto;
   width: fit-content;
 }
 
