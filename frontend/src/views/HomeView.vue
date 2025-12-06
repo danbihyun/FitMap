@@ -476,9 +476,9 @@
 
 <template>
   <!-- 화면 가운데 고정 (PC 미리보기용) -->
-  <div class="min-w-[320px] min-h-screen flex justify-center items-center bg-[#89D5C9]">
+  <div class="min-h-screen flex justify-center items-center bg-gray-200">
     <!-- 실제 앱 화면 -->
-    <div class="relative w-full max-w-[430px] h-[852px] bg-[#89D5C9] overflow-hidden">
+    <div class="relative w-[430px] h-[852px] bg-[#89D5C9] overflow-hidden shadow-2xl">
       <!-- 지도 플로팅 버튼 -->
       <button @click="goToMap" class="map-btn" type="button" aria-label="지도 보기">
         <img src="@/assets/map.png" alt="map" />
