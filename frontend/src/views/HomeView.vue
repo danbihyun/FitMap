@@ -624,7 +624,7 @@
               >
                 <div class="flex items-center gap-2">
                   <img
-                    src="@/assets/icons/weather/nowwhere.svg"
+                    src="/images/weather/nowwhere.svg"
                     class="w-[20px] h-[20px] max-[360px]:w-[18px] max-[360px]:h-[18px] max-[340px]:w-[16px] max-[340px]:h-[16px]"
                   />
                   <span>{{ weatherData.location }}</span>
@@ -632,7 +632,7 @@
 
                 <div class="flex items-center gap-2">
                   <img
-                    src="@/assets/icons/weather/precipitation.svg"
+                    src="/images/weather/precipitation.svg"
                     class="w-[20px] h-[20px] max-[360px]:w-[18px] max-[360px]:h-[18px] max-[340px]:w-[16px] max-[340px]:h-[16px]"
                   />
                   <span>강수량 {{ weatherData.precipitation }}%</span>

@@ -18,7 +18,9 @@ router.get("/air-quality", async (req, res) => {
 
   try {
     // 런타임에만 환경 변수 읽기 (빌드 시점에는 접근하지 않음)
-    const key = process.env.AIR_QUALITY_API_KEY?.trim();
+    // Railway Railpack이 빌드 시점에 환경 변수를 체크하지 않도록 동적 참조 사용
+    const envKey = 'AIR_QUALITY_API_KEY';
+    const key = process.env[envKey]?.trim();
     
     if (!key) {
       console.warn("⚠️ AIR_QUALITY_API_KEY 환경 변수가 설정되지 않았습니다. 기본값을 반환합니다.");
@@ -150,7 +152,9 @@ router.get("/forecast", async (req, res) => {
     const { nx, ny } = convertLatLonToGrid(lat, lon);
 
     // 기상청 API 기본 값 (런타임에만 읽기)
-    const key = process.env.KMA_API_KEY?.trim();
+    // Railway Railpack이 빌드 시점에 환경 변수를 체크하지 않도록 동적 참조 사용
+    const envKey = 'KMA_API_KEY';
+    const key = process.env[envKey]?.trim();
     
     if (!key) {
       console.warn("⚠️ KMA_API_KEY 환경 변수가 설정되지 않았습니다.");
