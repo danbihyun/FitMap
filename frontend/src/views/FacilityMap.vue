@@ -85,60 +85,58 @@
         <!-- 시설 상세정보 -->
         <div v-else class="facility-detail">
           <div class="facility-main">
-            <div class="facility-info">
-              <div class="facility-name">{{ selectedFacility.name }}</div>
-              <div class="facility-addr">{{ selectedFacility.addr }}</div>
-              <div v-if="selectedFacility.gu" class="facility-gu">{{ selectedFacility.gu }}</div>
-              <div v-if="selectedFacility.category" class="facility-category">{{ selectedFacility.category }}</div>
-            </div>
+            await loadAllFacilities()
 
-            <button
-              class="star"
-              :class="{ active: isFavorite(selectedFacility.id) }"
-              @click="toggleFavorite(selectedFacility.id, selectedFacility)"
-            >
-              ★
-            </button>
-          </div>
+            // GPS 위치 먼저 가져오기
+            let initialLat = 37.5665
+            let initialLng = 126.978
 
-          <div v-if="selectedFacility.tel" class="facility-extra">
-            <div class="extra-label">📞</div>
-            <div class="extra-value">{{ selectedFacility.tel }}</div>
-          </div>
+            if (navigator.geolocation) {
+              navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                  initialLat = pos.coords.latitude
+                  initialLng = pos.coords.longitude
+                  userLocation.value = { lat: initialLat, lng: initialLng }
+                  console.log(`✅ GPS 위치 획득: ${initialLat}, ${initialLng}`)
+                },
+                (err) => {
+                  console.warn('❌ GPS 조회 실패, 기본값(서울)으로 설정:', err.message)
+                },
+                { enableHighAccuracy: true, timeout: 5000 }
+              )
+            }
 
-          <button class="btn-close" @click="selectedFacility = null">닫기</button>
-        </div>
-      </div>
-    </div>
+            // Kakao Maps API가 완전히 로드될 때까지 대기
+            const waitForKakao = setInterval(() => {
+              if (window.kakao && window.kakao.maps) {
+                clearInterval(waitForKakao)
+                // 지도 초기화
+                map.value = new window.kakao.maps.Map(mapContainer.value, {
+                  center: new window.kakao.maps.LatLng(initialLat, initialLng),
+                  level: 5,
+                  draggable: true,
+                  scrollwheel: true,
+                })
 
-    <!-- 목록보기 모드 -->
-    <div v-else class="list-view">
-      <div class="list-header">
-        <button class="back-btn" @click="toggleViewMode" title="지도로 돌아가기">
-          <img src="@/assets/icons/arrow-left.svg" alt="지도로 돌아가기" width="20" height="20" />
-        </button>
-      </div>
+                window.kakao.maps.event.addListener(map.value, 'idle', () => {
+                  updateVisibleFacilities()
+                  searchGymsAroundCenter()
+                })
 
-      <div class="list-title-section">
-        <div class="list-title">마커된 시설 ({{ favoriteList.length }})</div>
-        <div class="list-sub">저장한 시설 목록</div>
-      </div>
+                window.kakao.maps.event.addListener(map.value, 'click', onMapClick)
 
-      <div class="facilities-list">
-        <div v-if="favoriteList.length === 0" class="empty-list">
-          저장된 시설이 없습니다
-        </div>
+                window.kakao.maps.event.addListener(map.value, 'dragend', () => {
+                  updateVisibleFacilities()
+                })
 
-        <div
-          v-for="fac in favoriteList"
-          :key="fac.id"
-          class="facility-card"
-          @click="selectFacilityFromList(fac)"
-        >
-          <div class="card-header">
-            <div class="card-name">{{ fac.name }}</div>
-            <button
-              class="card-star"
+                updateVisibleFacilities()
+                setTimeout(updateLocBtnForSheet, 200)
+                window.addEventListener('resize', updateLocBtnForSheet)
+                // also listen to bottom-sheet transition end to re-calc position
+                const sheet = document.querySelector('.bottom-sheet')
+                if (sheet) sheet.addEventListener('transitionend', updateLocBtnForSheet)
+              }
+            }, 100)
               :class="{ active: isFavorite(fac.id) }"
               @click.stop="toggleFavorite(fac.id, fac)"
             >
