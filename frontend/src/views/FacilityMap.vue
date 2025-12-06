@@ -187,7 +187,7 @@ const userLocation = ref(null)
 const userLocationStyle = computed(() => {
   if (!userLocation.value || !map.value) return { display: 'none' }
   try {
-    const point = map.value.project(new kakao.maps.LatLng(userLocation.value.lat, userLocation.value.lng))
+    const point = map.value.project(new window.kakao.maps.LatLng(userLocation.value.lat, userLocation.value.lng))
     return {
       left: point.x + 'px',
       top: point.y + 'px',
@@ -298,14 +298,14 @@ function drawFacilityMarkers() {
   clearMarkers(publicDataMarkers.value)
 
   visibleFacilities.value.forEach(facility => {
-    const marker = new kakao.maps.Marker({
-      position: new kakao.maps.LatLng(facility.lat, facility.lng),
+    const marker = new window.kakao.maps.Marker({
+      position: new window.kakao.maps.LatLng(facility.lat, facility.lng),
       title: facility.name,
       map: map.value,
       image: getFacilityMarkerImage(facility),
     })
 
-    kakao.maps.event.addListener(marker, 'click', () => {
+    window.kakao.maps.event.addListener(marker, 'click', () => {
       selectFacility(facility)
     })
 
@@ -319,10 +319,10 @@ function getFacilityMarkerImage(facility) {
     ? 'https://t1.daumcdn.net/localimg/localimages/07/2018/pc/img/marker_spot_red.png'
     : 'https://t1.daumcdn.net/localimg/localimages/07/2018/pc/img/marker_spot_blue.png'
 
-  const imageSize = new kakao.maps.Size(24, 35)
-  const imageOption = { offset: new kakao.maps.Point(12, 35) }
+  const imageSize = new window.kakao.maps.Size(24, 35)
+  const imageOption = { offset: new window.kakao.maps.Point(12, 35) }
 
-  return new kakao.maps.MarkerImage(imageSrc, imageSize, imageOption)
+  return new window.kakao.maps.MarkerImage(imageSrc, imageSize, imageOption)
 }
 
 async function searchGymsAroundCenter() {
@@ -343,14 +343,14 @@ async function searchGymsAroundCenter() {
     clearMarkers(kakaoPlaceMarkers.value)
 
     data.documents?.forEach(place => {
-      const marker = new kakao.maps.Marker({
-        position: new kakao.maps.LatLng(place.y, place.x),
+      const marker = new window.kakao.maps.Marker({
+        position: new window.kakao.maps.LatLng(place.y, place.x),
         title: place.place_name,
         map: map.value,
         image: getKakaoMarkerImage(),
       })
 
-      kakao.maps.event.addListener(marker, 'click', () => {
+      window.kakao.maps.event.addListener(marker, 'click', () => {
         selectFacility({
           id: `kakao_${place.id}`,
           name: place.place_name,
@@ -373,9 +373,9 @@ async function searchGymsAroundCenter() {
 
 function getKakaoMarkerImage() {
   const imageSrc = 'https://t1.daumcdn.net/localimg/localimages/07/2018/pc/img/marker_spot.png'
-  const imageSize = new kakao.maps.Size(24, 35)
-  const imageOption = { offset: new kakao.maps.Point(12, 35) }
-  return new kakao.maps.MarkerImage(imageSrc, imageSize, imageOption)
+  const imageSize = new window.kakao.maps.Size(24, 35)
+  const imageOption = { offset: new window.kakao.maps.Point(12, 35) }
+  return new window.kakao.maps.MarkerImage(imageSrc, imageSize, imageOption)
 }
 
 async function loadAllFacilities() {
@@ -399,7 +399,7 @@ function goToMyLocation() {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const { latitude, longitude } = pos.coords
-      map.value.setCenter(new kakao.maps.LatLng(latitude, longitude))
+      map.value.setCenter(new window.kakao.maps.LatLng(latitude, longitude))
     },
     (err) => {
       console.error('위치 조회 오류:', err)
@@ -422,7 +422,7 @@ function selectFacilityFromList(facility) {
   isSheetOpen.value = true
 
   if (map.value) {
-    map.value.setCenter(new kakao.maps.LatLng(facility.lat, facility.lng))
+    map.value.setCenter(new window.kakao.maps.LatLng(facility.lat, facility.lng))
   }
   setTimeout(updateLocBtnForSheet, 50)
 }
@@ -440,17 +440,17 @@ function triggerSearch() {
 
   try {
     // 카카오 지오코더 API를 사용하여 주소 검색
-    if (typeof kakao === 'undefined' || !kakao.maps.services) {
+    if (typeof window.kakao === 'undefined' || !window.kakao.maps.services) {
       console.error('❌ Kakao Maps API가 로드되지 않았습니다')
       alert('지도 API가 준비되지 않았습니다. 잠시 후 다시 시도해주세요.')
       return
     }
 
-    const geocoder = new kakao.maps.services.Geocoder()
+    const geocoder = new window.kakao.maps.services.Geocoder()
     
     geocoder.addressSearch(keyword, (result, status) => {
-      if (status === kakao.maps.services.Status.OK) {
-        const coords = new kakao.maps.LatLng(result[0].y, result[0].x)
+      if (status === window.kakao.maps.services.Status.OK) {
+        const coords = new window.kakao.maps.LatLng(result[0].y, result[0].x)
         // 지도 중심 이동 + 확대
         map.value.setCenter(coords)
         map.value.setLevel(3)
@@ -460,7 +460,7 @@ function triggerSearch() {
           updateVisibleFacilities()
           searchGymsAroundCenter()
         }, 300)
-      } else if (status === kakao.maps.services.Status.ZERO_RESULT) {
+      } else if (status === window.kakao.maps.services.Status.ZERO_RESULT) {
         console.warn('검색 결과 없음, 로컬 검색 실행')
         searchGymsAroundCenter()
       } else {
@@ -485,14 +485,14 @@ function handleSearchInput() {
 
   // 디바운스: 200ms 대기 후 검색
   searchSuggestionsTimeout = setTimeout(() => {
-    if (typeof kakao === 'undefined' || !kakao.maps.services) {
+    if (typeof window.kakao === 'undefined' || !window.kakao.maps.services) {
       return
     }
 
     // 1. 키워드 검색 (장소명)
-    const ps = new kakao.maps.services.Places()
+    const ps = new window.kakao.maps.services.Places()
     ps.keywordSearch(keyword, (data, status) => {
-      if (status === kakao.maps.services.Status.OK) {
+      if (status === window.kakao.maps.services.Status.OK) {
         // 장소 검색 결과 (역, 건물명 등)
         const placeResults = data.slice(0, 3).map(item => ({
           name: item.place_name,
@@ -503,9 +503,9 @@ function handleSearchInput() {
         }))
 
         // 2. 주소 검색도 함께 실행
-        const geocoder = new kakao.maps.services.Geocoder()
+        const geocoder = new window.kakao.maps.services.Geocoder()
         geocoder.addressSearch(keyword, (addressData, addressStatus) => {
-          if (addressStatus === kakao.maps.services.Status.OK) {
+          if (addressStatus === window.kakao.maps.services.Status.OK) {
             const addressResults = addressData.slice(0, 2).map(item => ({
               name: item.address_name,
               address: item.address_name,
@@ -524,9 +524,9 @@ function handleSearchInput() {
         })
       } else {
         // 장소 검색 실패 시 주소 검색만
-        const geocoder = new kakao.maps.services.Geocoder()
+        const geocoder = new window.kakao.maps.services.Geocoder()
         geocoder.addressSearch(keyword, (addressData, addressStatus) => {
-          if (addressStatus === kakao.maps.services.Status.OK) {
+          if (addressStatus === window.kakao.maps.services.Status.OK) {
             searchSuggestions.value = addressData.slice(0, 5).map(item => ({
               name: item.address_name,
               address: item.address_name,
@@ -550,7 +550,7 @@ function selectSuggestion(suggestion) {
   showSearchSuggestions.value = false
   
   // 선택된 주소로 지도 이동
-  const coords = new kakao.maps.LatLng(suggestion.y, suggestion.x)
+  const coords = new window.kakao.maps.LatLng(suggestion.y, suggestion.x)
   map.value.setCenter(coords)
   map.value.setLevel(3)
   
@@ -658,7 +658,7 @@ onMounted(async () => {
         
         // 지도 중심을 GPS 위치로 설정
         if (map.value) {
-          map.value.setCenter(new kakao.maps.LatLng(initialLat, initialLng))
+          map.value.setCenter(new window.kakao.maps.LatLng(initialLat, initialLng))
         }
       },
       (err) => {
@@ -670,32 +670,39 @@ onMounted(async () => {
 
   // 지도 초기화 (카카오맵 스크립트 로드 대기)
   const initMap = () => {
-    if (typeof kakao === 'undefined' || !kakao.maps) {
+    if (typeof window.kakao === 'undefined' || !window.kakao.maps) {
       console.warn('카카오맵 스크립트 로딩 중... 재시도합니다.')
       setTimeout(initMap, 100)
       return
     }
 
+    if (!mapContainer.value) {
+      console.warn('지도 컨테이너가 아직 준비되지 않았습니다.')
+      setTimeout(initMap, 100)
+      return
+    }
+
     try {
-      map.value = new kakao.maps.Map(mapContainer.value, {
-        center: new kakao.maps.LatLng(initialLat, initialLng),
+      map.value = new window.kakao.maps.Map(mapContainer.value, {
+        center: new window.kakao.maps.LatLng(initialLat, initialLng),
         level: 5,
         draggable: true,
         scrollwheel: true,
       })
 
-      kakao.maps.event.addListener(map.value, 'idle', () => {
+      window.kakao.maps.event.addListener(map.value, 'idle', () => {
         updateVisibleFacilities()
         searchGymsAroundCenter()
       })
 
-      kakao.maps.event.addListener(map.value, 'click', onMapClick)
+      window.kakao.maps.event.addListener(map.value, 'click', onMapClick)
 
-      kakao.maps.event.addListener(map.value, 'dragend', () => {
+      window.kakao.maps.event.addListener(map.value, 'dragend', () => {
         updateVisibleFacilities()
       })
 
       updateVisibleFacilities()
+      console.log('✅ 지도 초기화 완료')
     } catch (error) {
       console.error('지도 초기화 실패:', error)
       // 재시도
@@ -703,24 +710,17 @@ onMounted(async () => {
     }
   }
 
-  // 카카오맵 스크립트가 이미 로드되어 있으면 즉시 초기화, 아니면 대기
-  if (typeof kakao !== 'undefined' && kakao.maps) {
-    initMap()
-  } else {
-    // 스크립트 로드 대기 (최대 5초)
-    let retryCount = 0
-    const maxRetries = 50
-    const checkKakao = setInterval(() => {
-      if (typeof kakao !== 'undefined' && kakao.maps) {
-        clearInterval(checkKakao)
-        initMap()
-      } else if (retryCount >= maxRetries) {
-        clearInterval(checkKakao)
-        console.error('카카오맵 스크립트 로드 실패')
-      }
-      retryCount++
-    }, 100)
+  // 카카오맵 스크립트 로드 대기
+  const waitForKakao = () => {
+    if (window.kakaoMapsLoaded && typeof window.kakao !== 'undefined' && window.kakao.maps) {
+      initMap()
+    } else {
+      setTimeout(waitForKakao, 50)
+    }
   }
+
+  // 컴포넌트 마운트 후 지도 초기화 시도
+  waitForKakao()
   // keep loc button positioned relative to bottom-sheet
   setTimeout(updateLocBtnForSheet, 200)
   window.addEventListener('resize', updateLocBtnForSheet)

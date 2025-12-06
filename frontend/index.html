@@ -16,6 +16,8 @@
     <script
       type="text/javascript"
       src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=84acc9948fcdf1873b66974cabcae962&libraries=services"
+      onload="window.kakaoMapsLoaded = true"
+      onerror="console.error('카카오맵 스크립트 로드 실패')"
     ></script>
   </head>
   <body>
