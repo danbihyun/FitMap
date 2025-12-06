@@ -581,6 +581,22 @@ function onMapClick() {
 
 // ==================== 라이프사이클 ====================
 onMounted(async () => {
+    // Kakao Maps 스크립트가 로드될 때까지 대기
+    const ensureKakaoLoaded = () => {
+      return new Promise((resolve) => {
+        const checkKakao = () => {
+          if (window.kakaoMapsLoaded && typeof window.kakao !== 'undefined' && window.kakao.maps) {
+            console.log('✅ Kakao Maps API 로드 확인됨')
+            resolve()
+          } else {
+            setTimeout(checkKakao, 50)
+          }
+        }
+        checkKakao()
+      })
+    }
+
+    await ensureKakaoLoaded()
   await loadAllFacilities()
 
   // GPS 위치 먼저 가져오기
@@ -659,7 +675,7 @@ onMounted(async () => {
   }
 
   // 컴포넌트 마운트 후 지도 초기화 시도
-  waitForKakao()
+  initMap()
   // keep loc button positioned relative to bottom-sheet
   setTimeout(updateLocBtnForSheet, 200)
   window.addEventListener('resize', updateLocBtnForSheet)
