@@ -55,16 +55,23 @@ router.get("/air-quality", async (req, res) => {
 
     // 측정소의 실시간 대기질 정보 조회
     const airUrl = `https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getMsrstnAcctoRltmMesureDnsty`;
+    
+    // axios params는 자동으로 URL 인코딩함
+    // 공공데이터포털 API 키가 이미 인코딩된 형태라면 그대로 사용
     const airResponse = await axios.get(airUrl, {
       params: {
-        serviceKey: key,
+        serviceKey: key.trim(), // 앞뒤 공백 제거
         stationName: stationName,
         dataTerm: "DAILY",
         returnType: "json",
         numOfRows: 1,
         pageNo: 1,
         ver: "1.0"
-      }
+      },
+      headers: {
+        'Accept': 'application/json'
+      },
+      timeout: 10000 // 10초 타임아웃
     });
 
     // console.log("Air Quality Data Response:", JSON.stringify(airResponse.data, null, 2));
@@ -97,10 +104,28 @@ router.get("/air-quality", async (req, res) => {
   } catch (error) {
     console.error("Air Quality API Error:", error.message);
     console.error("Error details:", error.response?.data || error);
-    res.status(500).json({ 
-      error: "Failed to fetch air quality",
-      message: error.message,
-      details: error.response?.data 
+    
+    // 401 Unauthorized 오류인 경우 API 키 문제로 간주
+    if (error.response?.status === 401) {
+      console.error("⚠️ 대기질 API 키 인증 실패. Railway 환경 변수에서 AIR_QUALITY_API_KEY를 확인하세요.");
+      return res.status(500).json({ 
+        error: "Air quality API authentication failed",
+        message: "API 키가 유효하지 않거나 만료되었습니다. Railway 환경 변수를 확인하세요.",
+        details: error.response?.data 
+      });
+    }
+    
+    // API 키가 없거나 데이터가 없는 경우 기본값 반환 (서비스 중단 방지)
+    console.warn("⚠️ 대기질 정보를 가져올 수 없어 기본값을 반환합니다.");
+    return res.json({
+      message: "air quality default",
+      station: "알 수 없음",
+      quality: "good",
+      pm10Value: null,
+      pm25Value: null,
+      khaiGrade: 2,
+      rawData: null,
+      warning: "대기질 API 오류로 기본값을 반환했습니다."
     });
   }
 });
@@ -127,15 +152,19 @@ router.get("/forecast", async (req, res) => {
 
     const response = await axios.get(url, {
       params: {
-        serviceKey: key,
+        serviceKey: key.trim(), // 앞뒤 공백 제거
         numOfRows: 1000,
         pageNo: 1,
         dataType: "JSON",
         base_date: today,
         base_time: time,
-        nx,
-        ny
-      }
+        nx: nx.toString(),
+        ny: ny.toString()
+      },
+      headers: {
+        'Accept': 'application/json'
+      },
+      timeout: 10000 // 10초 타임아웃
     });
 
     // console.log("KMA API Response:", JSON.stringify(response.data, null, 2));
