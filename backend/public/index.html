@@ -12,22 +12,12 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
     />
-    <!-- Kakao Maps SDK - 직접 로드 + onload로 플래그 설정 -->
+    <!-- Kakao Maps SDK - 동기 로드 (document.write 지원) -->
+    <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=84acc9948fcdf1873b66974cabcae962&libraries=services"></script>
     <script>
       // Kakao Maps 로드 완료 플래그 설정
-      window.kakaoMapsLoaded = false;
-      const kakaoScript = document.createElement('script');
-      kakaoScript.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=84acc9948fcdf1873b66974cabcae962&libraries=services';
-      kakaoScript.async = true;
-      kakaoScript.defer = true;
-      kakaoScript.onload = function() {
-        window.kakaoMapsLoaded = true;
-        console.log('✅ 카카오맵 SDK 로드 완료');
-      };
-      kakaoScript.onerror = function() {
-        console.error('❌ 카카오맵 SDK 로드 실패');
-      };
-      document.head.appendChild(kakaoScript);
+      window.kakaoMapsLoaded = true;
+      console.log('✅ 카카오맵 SDK 로드 완료');
     </script>
     <script type="module" crossorigin src="/assets/index-Cb9_3lwA.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-Bx81u_Vp.css">
