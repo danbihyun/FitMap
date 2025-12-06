@@ -37,6 +37,7 @@
               <span v-if="suggestion.address && suggestion.address !== suggestion.name" class="suggestion-address">{{ suggestion.address }}</span>
             </div>
           </div>
+          </div>
         </div>
 
         <!-- 메뉴 버튼 (토글: 목록보기/지도보기) -->
@@ -85,35 +86,7 @@
         <!-- 시설 상세정보 -->
         <div v-else class="facility-detail">
           <div class="facility-main">
-              if (window.kakao && window.kakao.maps) {
-                clearInterval(waitForKakao)
-                // 지도 초기화
-                map.value = new window.kakao.maps.Map(mapContainer.value, {
-                  center: new window.kakao.maps.LatLng(initialLat, initialLng),
-                  level: 5,
-                  draggable: true,
-                  scrollwheel: true,
-                })
-
-                window.kakao.maps.event.addListener(map.value, 'idle', () => {
-                  updateVisibleFacilities()
-                  searchGymsAroundCenter()
-                })
-
-                window.kakao.maps.event.addListener(map.value, 'click', onMapClick)
-
-                window.kakao.maps.event.addListener(map.value, 'dragend', () => {
-                  updateVisibleFacilities()
-                })
-
-                updateVisibleFacilities()
-                setTimeout(updateLocBtnForSheet, 200)
-                window.addEventListener('resize', updateLocBtnForSheet)
-                // also listen to bottom-sheet transition end to re-calc position
-                const sheet = document.querySelector('.bottom-sheet')
-                if (sheet) sheet.addEventListener('transitionend', updateLocBtnForSheet)
-              }
-            }, 100)
+          </div>
 
     <!-- 하단 네비게이션 제거 (지도 전용 화면) -->
   </div>
