@@ -6,11 +6,11 @@ node_modules/
 .env.local
 .env.*.local
 
-# Build outputs
-backend/public/dist
-backend/public/assets
-backend/public/index.html
-backend/public/favicon.ico
+# Build outputs - frontend 빌드 결과는 Git에 포함 (Railway 배포용)
+# backend/public/dist
+# backend/public/assets
+# backend/public/index.html
+# backend/public/favicon.ico
 
 # Logs
 *.log

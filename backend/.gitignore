@@ -4,8 +4,8 @@ node_modules
 
 /generated/prisma
 
-# Build files (frontend 빌드 결과물)
-public/dist
-public/assets
-public/index.html
-public/favicon.ico
+# Build files - frontend 빌드 결과는 Git에 포함 (Railway 배포용)
+# public/dist
+# public/assets
+# public/index.html
+# public/favicon.ico
