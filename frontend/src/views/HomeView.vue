@@ -212,7 +212,7 @@
 .total-excer-icon {
   position: absolute;
   left: 30px;
-  top: 428px;
+  top: 400px;
 
   width: auto;
   height: auto;
@@ -220,7 +220,7 @@
 .total-excer-icon {
   position: absolute;
   left: 30px;
-  top: 428px;
+  top: 400px;
   width: auto;
   height: auto;
   background: #89d5c9;
@@ -229,7 +229,7 @@
 .total-excer-label {
   position: absolute;
   left: 78px;
-  top: 438px;
+  top: 410px;
 
   font-weight: 500;
   font-size: 18px;
@@ -241,7 +241,7 @@
 .total-excer-value {
   position: absolute;
   right: 31px;
-  top: 422px;
+  top: 394px;
 
   font-weight: 600;
   font-size: 35px;
@@ -1158,14 +1158,14 @@ const loadWeatherData = async () => {
 }
 
 // 바텀시트가 아래로 내려갈 최대 거리 (화면 크기에 따라 동적 계산)
-// 모바일(800px 이하): 최대 올림 60px, 최대 내림 350px
+// 모바일(800px 이하): 최대 올림 30px, 최대 내림 400px
 // 데스크톱(800px 초과): 최대 올림 120px, 최대 내림 500px
 const isMobile = computed(() => window.innerHeight <= 800)
-const maxUpOffset = computed(() => isMobile.value ? 60 : 120)
-const collapsedOffset = computed(() => isMobile.value ? 350 : 500)
+const maxUpOffset = computed(() => isMobile.value ? 30 : 120)
+const collapsedOffset = computed(() => isMobile.value ? 400 : 500)
 
-// 현재 translateY 값 (모바일: 60 초기, 데스크톱: 120 초기)
-const sheetTranslateY = ref(60)
+// 현재 translateY 값 (모바일: 30 초기, 데스크톱: 120 초기)
+const sheetTranslateY = ref(30)
 
 // 드래그 상태
 const isDragging = ref(false)
