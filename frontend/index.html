@@ -15,12 +15,12 @@
   </head>
   <body>
     <div id="app"></div>
-    <!-- Kakao Maps SDK - 동적 로드 -->
+    <!-- Kakao Maps SDK - 동적 로드 (스크립트 로드 완료 후 Vue 앱 마운트) -->
     <script>
       (function() {
         const script = document.createElement('script');
         script.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=84acc9948fcdf1873b66974cabcae962&libraries=services';
-        script.async = true;
+        script.async = false; // 동기 로드로 변경하여 순서 보장
         script.onload = function() {
           window.kakaoMapsLoaded = true;
           console.log('✅ 카카오맵 스크립트 로드 완료');
