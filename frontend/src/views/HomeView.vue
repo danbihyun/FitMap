@@ -1167,14 +1167,14 @@ const loadWeatherData = async () => {
 const collapsedOffset = 337 // px
 
 // 현재 translateY 값 (0 = 완전 펼침, 337 = 완전 접힘)
-const sheetTranslateY = ref(0)
+const sheetTranslateY = ref(337) // 초기값을 337로 설정하여 접힌 상태로 시작
 
 // 드래그 상태
 const isDragging = ref(false)
 let startY = 0
 let startOffset = 0
 
-const showGuide = computed(() => sheetTranslateY.value === 0)
+const showGuide = computed(() => sheetTranslateY.value > 0) // 접혀있을 때만 가이드 표시
 
 const getClientY = (e) => {
   if ('touches' in e && e.touches?.length > 0) {
