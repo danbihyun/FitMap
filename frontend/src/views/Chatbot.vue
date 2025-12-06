@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full h-full overflow-hidden flex flex-col bg-[#FDFDFD]">
+  <div class="w-full h-full overflow-y-auto flex flex-col bg-[#FDFDFD]">
     <header class="top-bar flex-shrink-0">
       <div class="top-meta">
         <button class="icon-btn" @click="goBack">
@@ -11,7 +11,7 @@
 
     <div class="date-chip flex-shrink-0">{{ todayLabel }}</div>
 
-    <div class="chat-container flex-1 overflow-y-auto">
+    <div class="chat-container flex-1 pb-[78px]">
       <div class="messages" ref="messagesRef">
         <div
           v-for="(m, idx) in messages"
@@ -520,12 +520,12 @@ function goBack() {
   gap: 16px;
   flex: 1;
   min-height: 0;
-  padding: 0 16px 78px;
+  overflow-y: auto;
+  padding: 0 16px;
 }
 
 .messages {
   flex: 1;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;

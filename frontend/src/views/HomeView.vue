@@ -475,7 +475,7 @@
 </style>
 
 <template>
-  <div class="w-full h-full bg-[#89D5C9] overflow-hidden relative">
+  <div class="w-full h-full bg-[#89D5C9] overflow-y-auto overflow-x-hidden relative pb-[100px]">
     <!-- 지도 플로팅 버튼 -->
     <button @click="goToMap" class="map-btn" type="button" aria-label="지도 보기">
       <img src="@/assets/map.png" alt="map" />
@@ -553,24 +553,13 @@
       <!-- ====================================================== -->
       <!-- ========== 2. 바텀 시트 (스크롤 업/다운 패널) ========== -->
       <div
-        class="absolute left-1/2 bottom-0 w-full max-w-[430px] h-[602px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10"
-        :class="{ 'transition-transform duration-300 ease-out': !isDragging }"
+        class="relative w-full rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] mt-4"
         :style="{
-          transform: `translate(-50%, ${sheetTranslateY}px)`,
           background: 'linear-gradient(180deg, #F4FFFD 56.25%, #CCFFF7 100%)',
+          minHeight: '602px'
         }"
-        @wheel="onWheel"
       >
-        <!-- 안내 멘트 -->
-        <p class="today-guide" v-if="showGuide">아래로 내려 오늘의 운동 목표를 확인하세요!</p>
-        <img
-          v-if="showGuide"
-          src="@/assets/icons/calendar_info/down-arrow.svg"
-          alt="down arrow"
-          class="down-arrow"
-        />
-
-        <!-- 오늘의 추천 운동 (바텀시트 기준 절대좌표) -->
+        <!-- 오늘의 추천 운동 -->
         <h2
           class="absolute text-[20px] font-medium text-black leading-[22px]"
           style="top: 204px; left: 22px; text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25)"
@@ -578,11 +567,11 @@
           오늘의 추천 운동
         </h2>
 
-        <!-- 손잡이(드래그 시작 영역) -->
-        <div class="drag-handle" @mousedown="onDragStart" @touchstart.passive="onDragStart"></div>
+        <!-- 손잡이 -->
+        <div class="drag-handle"></div>
 
-        <!-- 드래그 가능한 영역(손잡이 + 날씨 카드) -->
-        <div class="pt-3 pb-4" @mousedown="onDragStart" @touchstart="onDragStart">
+        <!-- 컨텐츠 영역 -->
+        <div class="pt-3 pb-4">
           <!-- 🔹 여기에 추가! (바텀시트 펼침 기준 위에서 174px) -->
           <div
             class="absolute w-[353px] h-[0px] left-1/2 -translate-x-1/2 border border-[#D0EDE8]"

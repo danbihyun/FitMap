@@ -60,7 +60,6 @@ html, body {
   height: 100vh;
   height: 100dvh;
   background: #ffffff;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
