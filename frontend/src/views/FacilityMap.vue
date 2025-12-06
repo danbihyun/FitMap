@@ -137,16 +137,6 @@
                 if (sheet) sheet.addEventListener('transitionend', updateLocBtnForSheet)
               }
             }, 100)
-              @click.stop="toggleFavorite(fac.id, fac)"
-            >
-              ★
-            </button>
-          </div>
-          <div class="card-addr">{{ fac.addr }}</div>
-          <div class="card-gu">{{ fac.gu }}</div>
-        </div>
-      </div>
-    </div>
 
     <!-- 하단 네비게이션 제거 (지도 전용 화면) -->
   </div>
