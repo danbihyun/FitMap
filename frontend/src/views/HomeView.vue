@@ -553,7 +553,7 @@
       <!-- ====================================================== -->
       <!-- ========== 2. 바텀 시트 (스크롤 업/다운 패널) ========== -->
       <div
-        class="absolute left-1/2 bottom-0 w-full max-w-[430px] h-[650px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10"
+        class="absolute left-1/2 bottom-0 w-full max-w-[430px] h-[650px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10 overflow-hidden flex flex-col"
         :class="{ 'transition-transform duration-300 ease-out': !isDragging }"
         :style="{
           transform: `translate(-50%, ${sheetTranslateY}px)`,
@@ -561,32 +561,31 @@
         }"
         @wheel="onWheel"
       >
-        <!-- 안내 멘트 (바텀시트가 위로 올라와 있을 때만 표시) -->
-        <p class="today-guide" v-if="showGuide && sheetTranslateY < 200">아래로 내려 오늘의 운동 목표를 확인하세요!</p>
+        <!-- 손잡이(드래그 시작 영역) -->
+        <div class="drag-handle flex-shrink-0" @mousedown="onDragStart" @touchstart.passive="onDragStart"></div>
+
+        <!-- 안내 멘트 (고정, 항상 위에 표시) -->
+        <p class="today-guide flex-shrink-0" v-if="showGuide">아래로 내려 오늘의 운동 목표를 확인하세요!</p>
         <img
-          v-if="showGuide && sheetTranslateY < 200"
+          v-if="showGuide"
           src="@/assets/icons/calendar_info/down-arrow.svg"
           alt="down arrow"
-          class="down-arrow"
+          class="down-arrow flex-shrink-0"
         />
 
-        <!-- 오늘의 추천 운동 (바텀시트 기준 절대좌표) -->
+        <!-- 오늘의 추천 운동 제목 -->
         <h2
-          class="absolute text-[20px] font-medium text-black leading-[22px]"
-          style="top: 204px; left: 22px; text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25)"
+          class="text-[20px] font-medium text-black leading-[22px] px-[22px] flex-shrink-0"
+          style="text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25)"
         >
           오늘의 추천 운동
         </h2>
 
-        <!-- 손잡이(드래그 시작 영역) -->
-        <div class="drag-handle" @mousedown="onDragStart" @touchstart.passive="onDragStart"></div>
-
-        <!-- 드래그 가능한 영역(손잡이 + 날씨 카드) -->
-        <div class="pt-3 pb-40 overflow-y-auto" @mousedown="onDragStart" @touchstart="onDragStart" style="max-height: calc(100% - 12px);">
+        <!-- 스크롤 가능한 콘텐츠 영역 -->
+        <div class="overflow-y-auto flex-1" @mousedown="onDragStart" @touchstart="onDragStart">
           <!-- 🔹 여기에 추가! (바텀시트 펼침 기준 위에서 174px) -->
           <div
-            class="absolute w-[353px] h-[0px] left-1/2 -translate-x-1/2 border border-[#D0EDE8]"
-            style="top: 174px"
+            class="w-[353px] h-[0px] mx-auto border border-[#D0EDE8]"
           ></div>
 
           <section
@@ -641,7 +640,7 @@
           </section>
 
           <!-- 추천 운동 카드 가로 스크롤 섹션 -->
-          <section class="absolute w-full" style="top: 243px">
+          <section class="w-full mt-8">
             <div
               class="horizontal-scroll flex pr-6"
               ref="scrollArea"
@@ -745,7 +744,7 @@
           </section>
 
           <!-- Tip 메시지 -->
-          <div class="tip-ment">Tip. 운동기록이 많아질수록 더 다양한 추천기록을 볼 수 있어요!</div>
+          <div class="tip-ment pb-8">Tip. 운동기록이 많아질수록 더 다양한 추천기록을 볼 수 있어요!</div>
         </div>
       </div>
 
