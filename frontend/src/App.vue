@@ -77,11 +77,7 @@ html, body {
 /* 데스크톱 - 카드 형식 */
 @media (min-width: 431px) {
   .app-shell {
-    left: 50%;
-    transform: translateX(-50%);
     border-radius: 18px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
-    max-height: 844px;
   }
 }
 </style>
