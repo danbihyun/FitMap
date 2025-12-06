@@ -469,64 +469,51 @@ export default {
         const CAL_PER_MIN = 5; // fallback 계산 (서버에 calories 없을 때)
 
         const saveRecord = async () => {
-            const name = workoutName.value.trim();
-            const time = Number(workoutTime.value);
+        const name = workoutName.value.trim();
+        const time = Number(workoutTime.value);
 
-            if (!name || !time) {
-                alert("모든 칸을 입력해주세요!");
-                return;
+        if (!name || !time) {
+            alert("모든 칸을 입력해주세요!");
+            return;
+        }
+
+        if (!selectedExerciseId.value) {
+            alert("운동 종류를 검색해서 선택해주세요!");
+            return;
+        }
+
+        const date = recordDateKey.value;
+
+        try {
+            if (editing.value && editing.value.id) {
+                await axios.put(`${BASE_URL}/api/workout/${editing.value.id}`, {
+                    user_id: USER_ID,
+                    log_date: date,
+                    duration_min: time,
+                    exercise_type_id: selectedExerciseId.value,
+                    name
+                });
+            } else {
+                await axios.post(`${BASE_URL}/api/workout`, {
+                    user_id: USER_ID,
+                    log_date: date,
+                    duration_min: time,
+                    exercise_type_id: selectedExerciseId.value,
+                    name
+                });
             }
+            await loadWorkout();
+        } catch (e) {
+            console.error("saveRecord error", e);
+        }
 
-            const date = recordDateKey.value;
+        editing.value = null;
+        showRecordModal.value = false;
+        workoutName.value = "";
+        workoutTime.value = "";
+        searchKeyword.value = "";
+    };
 
-            try {
-                if (editing.value && editing.value.id) {
-                    // UPDATE
-                    await axios.put(`${BASE_URL}/api/workout/${editing.value.id}`, {
-                        user_id: USER_ID,
-                        log_date: date,
-                        duration_min: time,
-                        exercise_type_id: selectedExerciseId.value,
-                        name
-                    });
-                } else {
-                    // INSERT
-                    await axios.post(`${BASE_URL}/api/workout`, {
-                        user_id: USER_ID,
-                        log_date: date,
-                        duration_min: time,
-                        exercise_type_id: selectedExerciseId.value,
-                        name
-                    });
-                }
-                await loadWorkout();
-            } catch (e) {
-                console.error("saveRecord error", e);
-                // 프론트 임시 반영 (백엔드 준비 안 되었을 때)
-                const calories = Math.round(time * CAL_PER_MIN);
-                const list = records.value[date] ? [...records.value[date]] : [];
-                if (editing.value && editing.value.id) {
-                    const idx = list.findIndex(r => r.id === editing.value.id);
-                    if (idx !== -1) {
-                        list[idx] = { ...list[idx], name, time, calories };
-                    }
-                } else {
-                    list.push({
-                        id: Date.now(),
-                        name,
-                        time,
-                        calories
-                    });
-                }
-                records.value = { ...records.value, [date]: list };
-            }
-
-            editing.value = null;
-            showRecordModal.value = false;
-            workoutName.value = "";
-            workoutTime.value = "";
-            searchKeyword.value = "";
-        };
 
         const deleteRecord = async index => {
             const rec = recordsForSelected.value[index];
@@ -1379,4 +1366,30 @@ body {
     height: 36px;
     object-fit: contain;
 }
+/* 🔥 운동 검색 자동완성 스크롤 UI */
+.autocomplete-box {
+    max-height: 180px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: white;
+    margin-top: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.autocomplete-item {
+    padding: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    border-bottom: 1px solid #f2f2f2;
+}
+
+.autocomplete-item:last-child {
+    border-bottom: none;
+}
+
+.autocomplete-item:hover {
+    background: #e8f6f3;
+}
+
 </style>
