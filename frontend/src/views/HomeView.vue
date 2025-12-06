@@ -15,10 +15,10 @@
 }
 
 .map-btn {
-  position: absolute;
-  right: 17px;
-  bottom: 90px;
-  z-index: 9999; /* 바텀시트보다 항상 위에 있게 */
+  position: fixed;
+  right: 20px;
+  bottom: 95px;
+  z-index: 9999;
   cursor: pointer;
   background: transparent;
   border: none;
@@ -556,7 +556,7 @@
       <!-- ====================================================== -->
       <!-- ========== 2. 바텀 시트 (스크롤 업/다운 패널) ========== -->
       <div
-        class="absolute left-1/2 bottom-0 w-full max-w-[393px] h-[602px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10"
+        class="absolute left-1/2 bottom-0 w-full max-w-[430px] h-[602px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10"
         :class="{ 'transition-transform duration-300 ease-out': !isDragging }"
         :style="{
           transform: `translate(-50%, ${sheetTranslateY}px)`,
