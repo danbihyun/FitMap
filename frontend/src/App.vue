@@ -50,25 +50,31 @@ html, body {
 
 .app-shell {
   position: relative;
-  width: 393px;
+  width: 100%;
+  max-width: 430px;
   height: 100vh;
-  max-height: 844px;
   background: #ffffff;
-  border-radius: 18px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
   overflow: hidden;
 }
 
+/* 모바일 (PWA/앱) - 전체 화면 */
 @media (max-width: 430px) {
   .app-shell {
-    width: 100vw;
-    height: 100vh;
+    max-width: 100vw;
     border-radius: 0;
-    box-shadow: none;
   }
   
   .app-root {
     padding: 0;
+  }
+}
+
+/* 데스크톱 - 카드 형식 */
+@media (min-width: 431px) {
+  .app-shell {
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+    max-height: 844px;
   }
 }
 </style>
