@@ -137,7 +137,6 @@
                 if (sheet) sheet.addEventListener('transitionend', updateLocBtnForSheet)
               }
             }, 100)
-              :class="{ active: isFavorite(fac.id) }"
               @click.stop="toggleFavorite(fac.id, fac)"
             >
               ★
