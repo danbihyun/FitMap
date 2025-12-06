@@ -1,6 +1,6 @@
 <template>
-  <div class="w-full h-full overflow-y-auto flex flex-col bg-[#FDFDFD] pt-[20px]">
-    <header class="top-bar flex-shrink-0">
+  <div class="chat-page">
+    <header class="top-bar">
       <div class="top-meta">
         <button class="icon-btn" @click="goBack">
           <img :src="arrowIcon" alt="뒤로가기" />
@@ -9,9 +9,9 @@
       </div>
     </header>
 
-    <div class="date-chip flex-shrink-0">{{ todayLabel }}</div>
+    <div class="date-chip">{{ todayLabel }}</div>
 
-    <div class="chat-container flex-1 pb-[78px]">
+    <div class="chat-container">
       <div class="messages" ref="messagesRef">
         <div
           v-for="(m, idx) in messages"
@@ -458,11 +458,16 @@ function goBack() {
 }
 
 .chat-page .top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 16px;
   background: linear-gradient(180deg, #ffffff 0%, #f9fbfa 100%);
+  z-index: 10;
   align-items: flex-start;
 }
 
@@ -510,7 +515,7 @@ function goBack() {
   background: #F5F5F5;
   color: #666666;
   font-size: 13px;
-  margin: 0 auto 16px;
+  margin: 90px auto 16px;
   width: fit-content;
 }
 
@@ -520,12 +525,12 @@ function goBack() {
   gap: 16px;
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  padding: 0 16px;
+  padding: 0 16px 78px;
 }
 
 .messages {
   flex: 1;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;

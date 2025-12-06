@@ -475,11 +475,14 @@
 </style>
 
 <template>
-  <div class="w-full h-full bg-[#89D5C9] overflow-hidden relative">
-    <!-- 지도 플로팅 버튼 -->
-    <button @click="goToMap" class="map-btn" type="button" aria-label="지도 보기">
-      <img src="@/assets/map.png" alt="map" />
-    </button>
+  <!-- 화면 가운데 고정 (PC 미리보기용) -->
+  <div class="min-w-[320px] min-h-screen flex justify-center items-center bg-[#89D5C9]">
+    <!-- 실제 앱 화면 -->
+    <div class="relative w-full max-w-[393px] h-[852px] bg-[#89D5C9] overflow-hidden">
+      <!-- 지도 플로팅 버튼 -->
+      <button @click="goToMap" class="map-btn" type="button" aria-label="지도 보기">
+        <img src="@/assets/map.png" alt="map" />
+      </button>
 
       <!-- ========== 1. 상단 영역 ========== -->
       <section class="w-full h-[330px] relative">
@@ -553,14 +556,24 @@
       <!-- ====================================================== -->
       <!-- ========== 2. 바텀 시트 (스크롤 업/다운 패널) ========== -->
       <div
-        class="absolute left-1/2 bottom-0 w-full max-w-[430px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10"
+        class="absolute left-1/2 bottom-0 w-full max-w-[393px] h-[602px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10"
+        :class="{ 'transition-transform duration-300 ease-out': !isDragging }"
         :style="{
+          transform: `translate(-50%, ${sheetTranslateY}px)`,
           background: 'linear-gradient(180deg, #F4FFFD 56.25%, #CCFFF7 100%)',
-          height: 'calc(100vh - 330px)',
-          maxHeight: '602px'
         }"
+        @wheel="onWheel"
       >
-        <!-- 오늘의 추천 운동 -->
+        <!-- 안내 멘트 -->
+        <p class="today-guide" v-if="showGuide">아래로 내려 오늘의 운동 목표를 확인하세요!</p>
+        <img
+          v-if="showGuide"
+          src="@/assets/icons/calendar_info/down-arrow.svg"
+          alt="down arrow"
+          class="down-arrow"
+        />
+
+        <!-- 오늘의 추천 운동 (바텀시트 기준 절대좌표) -->
         <h2
           class="absolute text-[20px] font-medium text-black leading-[22px]"
           style="top: 204px; left: 22px; text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25)"
@@ -568,11 +581,11 @@
           오늘의 추천 운동
         </h2>
 
-        <!-- 손잡이 -->
-        <div class="drag-handle"></div>
+        <!-- 손잡이(드래그 시작 영역) -->
+        <div class="drag-handle" @mousedown="onDragStart" @touchstart.passive="onDragStart"></div>
 
-        <!-- 컨텐츠 영역 - 스크롤 가능 -->
-        <div class="absolute inset-0 top-[60px] overflow-y-auto pb-[20px]">
+        <!-- 드래그 가능한 영역(손잡이 + 날씨 카드) -->
+        <div class="pt-3 pb-4" @mousedown="onDragStart" @touchstart="onDragStart">
           <!-- 🔹 여기에 추가! (바텀시트 펼침 기준 위에서 174px) -->
           <div
             class="absolute w-[353px] h-[0px] left-1/2 -translate-x-1/2 border border-[#D0EDE8]"
@@ -738,6 +751,10 @@
           <div class="tip-ment">Tip. 운동기록이 많아질수록 더 다양한 추천기록을 볼 수 있어요!</div>
         </div>
       </div>
+
+      <!-- ========== 3. 하단 네비게이션 바 ========== -->
+      <BottomNav />
+    </div>
   </div>
 </template>
 
@@ -1157,14 +1174,14 @@ const loadWeatherData = async () => {
 const collapsedOffset = 337 // px
 
 // 현재 translateY 값 (0 = 완전 펼침, 337 = 완전 접힘)
-const sheetTranslateY = ref(337) // 초기값을 337로 설정하여 접힌 상태로 시작
+const sheetTranslateY = ref(0)
 
 // 드래그 상태
 const isDragging = ref(false)
 let startY = 0
 let startOffset = 0
 
-const showGuide = computed(() => sheetTranslateY.value > 0) // 접혀있을 때만 가이드 표시
+const showGuide = computed(() => sheetTranslateY.value === 0)
 
 const getClientY = (e) => {
   if ('touches' in e && e.touches?.length > 0) {
