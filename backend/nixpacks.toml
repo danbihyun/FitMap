@@ -12,7 +12,6 @@ cmds = [
 ]
 
 [build.env]
-AIR_QUALITY_API_KEY = ""
 
 [start]
 cmd = "npm start"

@@ -638,13 +638,7 @@
                   <span>강수량 {{ weatherData.precipitation }}%</span>
                 </div>
 
-                <div class="flex items-center gap-2">
-                  <img
-                    :src="`/images/weather/${weatherData.airQuality}.svg`"
-                    class="w-[20px] h-[20px] max-[360px]:w-[18px] max-[360px]:h-[18px] max-[340px]:w-[16px] max-[340px]:h-[16px]"
-                  />
-                  <span>공기질 {{ airQualityLabel }}</span>
-                </div>
+                
               </div>
             </div>
           </section>
@@ -840,13 +834,12 @@ const weekDates = computed(() => {
 const totalExerciseTime = ref(0)
 const totalCalories = ref(0)
 
-// 날씨 데이터
+// 날씨 데이터 (공기질 제거)
 const weatherData = ref({
   temperature: -22,
   skyCode: 1, // 기상청 코드 (1: 맑음, 3: 구름조금, 4: 흐림)
   location: '위치 확인 중...',
-  precipitation: 23, // 강수확률
-  airQuality: 'verygood' // good, soso, bad, verybad
+  precipitation: 23 // 강수확률
 })
 
 // 사용자 위치
@@ -889,18 +882,6 @@ const getWeatherIconBack = (iconName) => {
 
 const weatherIcon = computed(() => getWeatherIcon(weatherData.value.skyCode))
 const weatherIconBack = computed(() => getWeatherIconBack(weatherIcon.value))
-
-// 공기질 라벨 매핑
-const airQualityLabel = computed(() => {
-  const labels = {
-    verygood: '매우좋음',
-    good: '좋음',
-    soso: '보통',
-    bad: '나쁨',
-    verybad: '매우나쁨'
-  }
-  return labels[weatherData.value.airQuality] || '보통'
-})
 
 // 이미지 로드 오류 처리
 const handleImageError = (e) => {
@@ -1149,28 +1130,11 @@ const loadWeatherData = async () => {
       const precipitationValue = popItem ? parseInt(popItem.fcstValue) : 0
       console.log('HomeView - 강수확률 최종값:', precipitationValue + '%')
 
-      // 공기질 정보 가져오기
-      let airQualityValue = 'verygood' // 기본값
-      try {
-        const airResponse = await axios.get(`${apiUrl}/weather/air-quality`, {
-          params: { lat, lon },
-          timeout: 5000
-        })
-        console.log('HomeView - 공기질 API 응답:', airResponse.data)
-        if (airResponse.data && airResponse.data.quality) {
-          airQualityValue = airResponse.data.quality
-          console.log('HomeView - 공기질 등급:', airQualityValue)
-        }
-      } catch (airError) {
-        console.warn('HomeView - 공기질 조회 실패, 기본값 사용:', airError.message)
-      }
-
       weatherData.value = {
         temperature: tmpItem ? parseInt(tmpItem.fcstValue) : -22,
         skyCode: weatherCode,
         location: locationText,
-        precipitation: precipitationValue,
-        airQuality: airQualityValue
+        precipitation: precipitationValue
       }
 
       console.log('HomeView - 최종 날씨 데이터:', weatherData.value)
