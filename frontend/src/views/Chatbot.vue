@@ -458,16 +458,11 @@ function goBack() {
 }
 
 .chat-page .top-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 16px;
   background: linear-gradient(180deg, #ffffff 0%, #f9fbfa 100%);
-  z-index: 10;
   align-items: flex-start;
 }
 

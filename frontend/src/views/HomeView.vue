@@ -482,7 +482,7 @@
     </button>
 
       <!-- ========== 1. 상단 영역 ========== -->
-      <section class="w-full h-[330px] relative">
+      <section class="w-full relative" style="min-height: 330px;">
         <!-- 로고 -->
         <img
           src="@/assets/icons/logo.svg"
@@ -509,9 +509,9 @@
         </div>
       </section>
 
-      <section>
+      <section class="w-full" style="margin-top: -200px;">
         <!-- 캘린더 -->
-        <div class="absolute w-full left-0 right-0" style="top: 130px">
+        <div class="w-full">
           <!-- 요일 -->
           <div class="flex justify-between px-[25px]">
             <div v-for="day in weekDays" :key="day.label" class="day-box" :class="{ relative: day.isToday }">
@@ -529,7 +529,7 @@
         </div>
       </section>
 
-      <section>
+      <section class="w-full relative" style="min-height: 280px; margin-top: 30px;">
         <p class="today-date">{{ todayLabel }}</p>
         <img src="@/assets/icons/calendar_info/goal_excer.svg" alt="goal icon" class="goal-icon" />
         <p class="goal-text">목표 운동 시간</p>
