@@ -15,7 +15,7 @@
 }
 
 .map-btn {
-  position: fixed;
+  position: absolute;
   right: 20px;
   bottom: 95px;
   z-index: 9999;
