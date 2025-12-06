@@ -18,7 +18,10 @@ router.get("/body-parts", async (req, res) => {
   const result = await callPython("/exercise/body-parts");
   if (result?.error) {
     console.error("/exercise/body-parts python error:", result.error);
-    return res.json({ parts: [], fallback: true });
+    return res.json({
+      parts: ["상체", "하체", "전신"],
+      fallback: true,
+    });
   }
   res.json(result);
 });
@@ -29,7 +32,13 @@ router.get("/by-body", async (req, res) => {
   const result = await callPython(`/exercise/by-body?part=${encodeURIComponent(part)}`);
   if (result?.error) {
     console.error("/exercise/by-body python error:", result.error, "part=", part);
-    return res.json({ items: [], fallback: true });
+    return res.json({
+      items: [
+        { name: `${part} 운동 A` },
+        { name: `${part} 운동 B` },
+      ],
+      fallback: true,
+    });
   }
   res.json(result);
 });
@@ -39,7 +48,10 @@ router.get("/categories", async (req, res) => {
   const result = await callPython("/exercise/categories");
   if (result?.error) {
     console.error("/exercise/categories python error:", result.error);
-    return res.json({ categories: [], fallback: true });
+    return res.json({
+      categories: ["유산소", "근력운동", "스트레칭", "스포츠"],
+      fallback: true,
+    });
   }
   res.json(result);
 });
@@ -50,7 +62,13 @@ router.get("/by-category", async (req, res) => {
   const result = await callPython(`/exercise/by-category?category=${encodeURIComponent(category)}`);
   if (result?.error) {
     console.error("/exercise/by-category python error:", result.error, "category=", category);
-    return res.json({ items: [], fallback: true });
+    return res.json({
+      items: [
+        { name: `${category} 운동 A` },
+        { name: `${category} 운동 B` },
+      ],
+      fallback: true,
+    });
   }
   res.json(result);
 });
