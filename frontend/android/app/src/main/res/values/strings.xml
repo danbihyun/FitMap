@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">FitMap</string>
-    <string name="title_activity_main">FitMap</string>
-    <string name="package_name">com.fitmap.app</string>
-    <string name="custom_url_scheme">com.fitmap.app</string>
-</resources>
