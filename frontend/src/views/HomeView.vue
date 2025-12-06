@@ -573,14 +573,6 @@
           class="down-arrow flex-shrink-0"
         />
 
-        <!-- 오늘의 추천 운동 제목 -->
-        <h2
-          class="text-[20px] font-medium text-black leading-[22px] px-[22px] flex-shrink-0"
-          style="text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25)"
-        >
-          오늘의 추천 운동
-        </h2>
-
         <!-- 스크롤 가능한 콘텐츠 영역 -->
         <div class="overflow-y-auto flex-1" @mousedown="onDragStart" @touchstart="onDragStart">
           <!-- 🔹 여기에 추가! (바텀시트 펼침 기준 위에서 174px) -->
