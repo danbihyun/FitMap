@@ -1,8 +1,6 @@
 import express from "express";
 import axios from "axios";
-import dotenv from "dotenv";
 
-dotenv.config();
 const router = express.Router();
 
 // 테스트 엔드포인트
