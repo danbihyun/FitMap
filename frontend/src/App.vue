@@ -32,6 +32,9 @@ html, body {
   height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   overflow: hidden;
+  position: fixed;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 #app {
@@ -49,18 +52,25 @@ html, body {
 }
 
 .app-shell {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
   max-width: 430px;
   height: 100vh;
+  height: 100dvh;
   background: #ffffff;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 /* 모바일 (PWA/앱) - 전체 화면 */
 @media (max-width: 430px) {
   .app-shell {
     max-width: 100vw;
+    left: 0;
     border-radius: 0;
   }
   
@@ -72,6 +82,8 @@ html, body {
 /* 데스크톱 - 카드 형식 */
 @media (min-width: 431px) {
   .app-shell {
+    left: 50%;
+    transform: translateX(-50%);
     border-radius: 18px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
     max-height: 844px;
