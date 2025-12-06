@@ -475,14 +475,11 @@
 </style>
 
 <template>
-  <!-- 화면 가운데 고정 (PC 미리보기용) -->
-  <div class="min-w-[320px] min-h-screen flex justify-center items-center bg-[#89D5C9]">
-    <!-- 실제 앱 화면 -->
-    <div class="relative w-full max-w-[393px] h-[852px] bg-[#89D5C9] overflow-hidden">
-      <!-- 지도 플로팅 버튼 -->
-      <button @click="goToMap" class="map-btn" type="button" aria-label="지도 보기">
-        <img src="@/assets/map.png" alt="map" />
-      </button>
+  <div class="w-full h-full bg-[#89D5C9] overflow-y-auto overflow-x-hidden relative pb-[78px]">
+    <!-- 지도 플로팅 버튼 -->
+    <button @click="goToMap" class="map-btn" type="button" aria-label="지도 보기">
+      <img src="@/assets/map.png" alt="map" />
+    </button>
 
       <!-- ========== 1. 상단 영역 ========== -->
       <section class="w-full h-[330px] relative">
@@ -751,10 +748,6 @@
           <div class="tip-ment">Tip. 운동기록이 많아질수록 더 다양한 추천기록을 볼 수 있어요!</div>
         </div>
       </div>
-
-      <!-- ========== 3. 하단 네비게이션 바 ========== -->
-      <BottomNav />
-    </div>
   </div>
 </template>
 

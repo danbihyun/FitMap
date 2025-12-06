@@ -60,10 +60,9 @@ html, body {
   height: 100vh;
   height: 100dvh;
   background: #ffffff;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 /* 모바일 (PWA/앱) - 전체 화면 */

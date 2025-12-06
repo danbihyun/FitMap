@@ -1,5 +1,5 @@
 <template>
-    <div class="app-frame">
+    <div class="w-full h-full overflow-y-auto overflow-x-hidden bg-[#FDFDFD] pb-[78px]">
         <div class="top-space"></div>
 
         <!-- 📌 상단 년/월 선택 -->

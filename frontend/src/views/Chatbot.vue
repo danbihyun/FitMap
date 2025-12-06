@@ -1,6 +1,6 @@
 <template>
-  <div class="chat-page">
-    <header class="top-bar">
+  <div class="w-full h-full overflow-hidden flex flex-col bg-[#FDFDFD]">
+    <header class="top-bar flex-shrink-0">
       <div class="top-meta">
         <button class="icon-btn" @click="goBack">
           <img :src="arrowIcon" alt="뒤로가기" />
@@ -9,9 +9,9 @@
       </div>
     </header>
 
-    <div class="date-chip">{{ todayLabel }}</div>
+    <div class="date-chip flex-shrink-0">{{ todayLabel }}</div>
 
-    <div class="chat-container">
+    <div class="chat-container flex-1 overflow-y-auto">
       <div class="messages" ref="messagesRef">
         <div
           v-for="(m, idx) in messages"

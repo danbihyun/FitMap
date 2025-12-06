@@ -1,5 +1,5 @@
 <template>
-  <div class="user-edit-container">
+  <div class="w-full h-full overflow-y-auto overflow-x-hidden bg-[#FDFDFD] pb-[78px]">
     <!-- 메인 컨텐츠 -->
     <div class="main-content">
       <div class="content-wrapper">
