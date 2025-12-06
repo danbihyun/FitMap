@@ -1157,10 +1157,15 @@ const loadWeatherData = async () => {
   }
 }
 
-// 바텀시트가 아래로 내려갈 최대 거리 (접힌 상태 offset)
-const collapsedOffset = 500 // px - 화면 바닥까지 스크롤 가능
+// 바텀시트가 아래로 내려갈 최대 거리 (화면 크기에 따라 동적 계산)
+// 모바일: 약 280px, 데스크톱: 500px
+const collapsedOffset = computed(() => {
+  const windowHeight = window.innerHeight
+  // 모바일(800px 이하) vs 데스크톱 구분
+  return windowHeight <= 800 ? 280 : 500
+})
 
-// 현재 translateY 값 (120 = 초기 위치, 0 = 첫 사진 정도, 500 = 화면 바닥)
+// 현재 translateY 값 (120 = 초기 위치, 0 = 올림, 280/500 = 내림)
 const sheetTranslateY = ref(120)
 
 // 드래그 상태
@@ -1197,7 +1202,7 @@ const onDragMove = (e) => {
   let next = startOffset + delta
 
   if (next < 120) next = 120
-  if (next > collapsedOffset) next = collapsedOffset
+  if (next > collapsedOffset.value) next = collapsedOffset.value
 
   sheetTranslateY.value = next
 }
@@ -1209,10 +1214,10 @@ const onDragEnd = () => {
   // 스냅 기능: 120px에 가까우면 120으로, 아니면 가장 가까운 위치로
   if (sheetTranslateY.value < 60) {
     sheetTranslateY.value = 0
-  } else if (sheetTranslateY.value < 300) {
+  } else if (sheetTranslateY.value < (collapsedOffset.value / 2)) {
     sheetTranslateY.value = 120
   } else {
-    sheetTranslateY.value = collapsedOffset
+    sheetTranslateY.value = collapsedOffset.value
   }
 }
 
