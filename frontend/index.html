@@ -12,40 +12,26 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
     />
-    <!-- Kakao Maps SDK - 직접 로드 -->
-    <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=84acc9948fcdf1873b66974cabcae962&libraries=services" async defer></script>
+    <!-- Kakao Maps SDK - 직접 로드 + onload로 플래그 설정 -->
+    <script>
+      // Kakao Maps 로드 완료 플래그 설정
+      window.kakaoMapsLoaded = false;
+      const kakaoScript = document.createElement('script');
+      kakaoScript.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=84acc9948fcdf1873b66974cabcae962&libraries=services';
+      kakaoScript.async = true;
+      kakaoScript.defer = true;
+      kakaoScript.onload = function() {
+        window.kakaoMapsLoaded = true;
+        console.log('✅ 카카오맵 SDK 로드 완료');
+      };
+      kakaoScript.onerror = function() {
+        console.error('❌ 카카오맵 SDK 로드 실패');
+      };
+      document.head.appendChild(kakaoScript);
+    </script>
   </head>
   <body>
     <div id="app"></div>
-    <script>
-      // Kakao Maps 로드 완료 대기
-      function ensureKakaoLoaded() {
-        return new Promise(resolve => {
-          if (window.kakao && window.kakao.maps) {
-            window.kakaoMapsLoaded = true;
-            console.log('✅ 카카오맵 스크립트 로드 완료');
-            resolve();
-          } else {
-            const checkInterval = setInterval(() => {
-              if (window.kakao && window.kakao.maps) {
-                clearInterval(checkInterval);
-                window.kakaoMapsLoaded = true;
-                console.log('✅ 카카오맵 스크립트 로드 완료');
-                resolve();
-              }
-            }, 100);
-            // 최대 10초 대기
-            setTimeout(() => {
-              clearInterval(checkInterval);
-              console.error('❌ 카카오맵 로드 타임아웃');
-              resolve();
-            }, 10000);
-          }
-        });
-      }
-      
-      window.ensureKakaoLoaded = ensureKakaoLoaded;
-    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
