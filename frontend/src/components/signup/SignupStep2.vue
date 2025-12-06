@@ -153,7 +153,8 @@ const goNext = async () => {
     console.log('회원가입 데이터:', signupData)
 
     // 2. 먼저 회원가입 API 호출
-    const registerRes = await fetch('http://localhost:3000/auth/register', {
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+    const registerRes = await fetch(`${apiUrl}/auth/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -174,7 +175,7 @@ const goNext = async () => {
     const userId = registerData.user_id
     console.log('받은 userId:', userId)
     
-    const preferenceRes = await fetch('http://localhost:3000/api/preference/set', {
+    const preferenceRes = await fetch(`${apiUrl}/api/preference/set`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

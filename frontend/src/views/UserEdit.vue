@@ -152,7 +152,8 @@ onMounted(async () => {
       return
     }
 
-    const res = await fetch(`http://localhost:3000/api/user/${userId}`)
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+    const res = await fetch(`${apiUrl}/api/user/${userId}`)
     const data = await res.json()
 
     console.log("UserEdit - API 응답 데이터:", data) // 디버깅
@@ -203,7 +204,8 @@ const handleSubmit = async () => {
       updateData.password = userData.value.password
     }
 
-    const res = await fetch(`http://localhost:3000/api/user/${userId}`, {
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+    const res = await fetch(`${apiUrl}/api/user/${userId}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -238,7 +240,8 @@ const confirmLogout = () => {
 const confirmDelete = async () => {
   try {
     const userId = localStorage.getItem('user_id')
-    const res = await fetch(`http://localhost:3000/api/user/${userId}`, {
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+    const res = await fetch(`${apiUrl}/api/user/${userId}`, {
       method: 'DELETE',
     })
 
