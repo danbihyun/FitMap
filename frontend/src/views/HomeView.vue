@@ -572,7 +572,7 @@
         <div class="drag-handle"></div>
 
         <!-- 컨텐츠 영역 - 스크롤 가능 -->
-        <div class="pt-3 pb-4 h-full overflow-y-auto">
+        <div class="absolute inset-0 top-[60px] overflow-y-auto pb-[20px]">
           <!-- 🔹 여기에 추가! (바텀시트 펼침 기준 위에서 174px) -->
           <div
             class="absolute w-[353px] h-[0px] left-1/2 -translate-x-1/2 border border-[#D0EDE8]"

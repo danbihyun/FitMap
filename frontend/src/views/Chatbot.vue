@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full h-full overflow-y-auto flex flex-col bg-[#FDFDFD]">
+  <div class="w-full h-full overflow-y-auto flex flex-col bg-[#FDFDFD] pt-[20px]">
     <header class="top-bar flex-shrink-0">
       <div class="top-meta">
         <button class="icon-btn" @click="goBack">
@@ -510,7 +510,7 @@ function goBack() {
   background: #F5F5F5;
   color: #666666;
   font-size: 13px;
-  margin: 8px auto 16px;
+  margin: 0 auto 16px;
   width: fit-content;
 }
 
