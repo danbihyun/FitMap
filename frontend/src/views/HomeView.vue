@@ -585,7 +585,7 @@
         <div class="drag-handle" @mousedown="onDragStart" @touchstart.passive="onDragStart"></div>
 
         <!-- 드래그 가능한 영역(손잡이 + 날씨 카드) -->
-        <div class="pt-3 pb-4" @mousedown="onDragStart" @touchstart="onDragStart">
+        <div class="pt-3 pb-24" @mousedown="onDragStart" @touchstart="onDragStart">
           <!-- 🔹 여기에 추가! (바텀시트 펼침 기준 위에서 174px) -->
           <div
             class="absolute w-[353px] h-[0px] left-1/2 -translate-x-1/2 border border-[#D0EDE8]"
