@@ -1158,7 +1158,7 @@ const loadWeatherData = async () => {
 }
 
 // 바텀시트가 아래로 내려갈 최대 거리 (접힌 상태 offset)
-const collapsedOffset = 337 // px
+const collapsedOffset = 0 // px - 아래로 끝까지 스크롤 가능하도록 설정
 
 // 현재 translateY 값 (0 = 완전 펼침, 337 = 완전 접힘)
 const sheetTranslateY = ref(0)
