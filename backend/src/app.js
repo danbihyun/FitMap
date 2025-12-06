@@ -42,8 +42,16 @@ app.use("/api", findAccountRouter);
 app.use("/api", calendarRouter);
 app.use("/api/recommend", recommendRouter);
 
-// Static files
-app.use(express.static(publicDir));
+// Static files with explicit MIME types
+app.use(express.static(publicDir, {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.js')) {
+      res.setHeader('Content-Type', 'application/javascript');
+    } else if (filePath.endsWith('.css')) {
+      res.setHeader('Content-Type', 'text/css');
+    }
+  }
+}));
 
 // 추천 갱신 스케줄러 시작 (매일 새벽 3시 자동 실행)
 startScheduler();
