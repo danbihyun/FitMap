@@ -1196,7 +1196,7 @@ const onDragMove = (e) => {
 
   let next = startOffset + delta
 
-  if (next < 0) next = 0
+  if (next < 120) next = 120
   if (next > collapsedOffset) next = collapsedOffset
 
   sheetTranslateY.value = next
