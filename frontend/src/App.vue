@@ -44,17 +44,14 @@ html, body {
 
 .app-root {
   min-height: 100vh;
-  background: #f5f7f6;
+  background: #e5e5e5;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px 0;
 }
 
 .app-shell {
-  position: fixed;
-  top: 0;
-  left: 0;
+  position: relative;
   width: 100%;
   max-width: 430px;
   height: 100vh;
@@ -62,18 +59,18 @@ html, body {
   background: #ffffff;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.15);
 }
 
 /* 모바일 (PWA/앱) - 전체 화면 */
 @media (max-width: 430px) {
-  .app-shell {
-    max-width: 100vw;
-    left: 0;
-    border-radius: 0;
+  .app-root {
+    background: #ffffff;
   }
   
-  .app-root {
-    padding: 0;
+  .app-shell {
+    max-width: 100vw;
+    box-shadow: none;
   }
 }
 
