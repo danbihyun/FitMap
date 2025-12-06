@@ -56,11 +56,6 @@ app.use(express.static(publicDir, {
 // 추천 갱신 스케줄러 시작 (매일 새벽 3시 자동 실행)
 startScheduler();
 
-// SPA fallback - 마지막에 위치
-app.get("*", (req, res) => {
-  res.sendFile(path.join(publicDir, "index.html"));
-});
-
 app.use(errorHandler);
 
 export default app;
