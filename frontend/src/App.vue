@@ -60,6 +60,7 @@ html, body {
   display: flex;
   flex-direction: column;
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
 }
 
 /* 모바일 (PWA/앱) - 전체 화면 */
@@ -77,6 +78,8 @@ html, body {
 /* 데스크톱 - 카드 형식 */
 @media (min-width: 431px) {
   .app-shell {
+    height: 844px;
+    max-height: 844px;
     border-radius: 18px;
   }
 }
