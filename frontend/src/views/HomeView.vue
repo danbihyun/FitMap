@@ -1158,15 +1158,14 @@ const loadWeatherData = async () => {
 }
 
 // 바텀시트가 아래로 내려갈 최대 거리 (화면 크기에 따라 동적 계산)
-// 모바일: 약 280px, 데스크톱: 500px
-const collapsedOffset = computed(() => {
-  const windowHeight = window.innerHeight
-  // 모바일(800px 이하) vs 데스크톱 구분
-  return windowHeight <= 800 ? 280 : 500
-})
+// 모바일(800px 이하): 최대 올림 60px, 최대 내림 350px
+// 데스크톱(800px 초과): 최대 올림 120px, 최대 내림 500px
+const isMobile = computed(() => window.innerHeight <= 800)
+const maxUpOffset = computed(() => isMobile.value ? 60 : 120)
+const collapsedOffset = computed(() => isMobile.value ? 350 : 500)
 
-// 현재 translateY 값 (120 = 초기 위치, 0 = 올림, 280/500 = 내림)
-const sheetTranslateY = ref(120)
+// 현재 translateY 값 (모바일: 60 초기, 데스크톱: 120 초기)
+const sheetTranslateY = ref(60)
 
 // 드래그 상태
 const isDragging = ref(false)
@@ -1201,7 +1200,7 @@ const onDragMove = (e) => {
 
   let next = startOffset + delta
 
-  if (next < 120) next = 120
+  if (next < maxUpOffset.value) next = maxUpOffset.value
   if (next > collapsedOffset.value) next = collapsedOffset.value
 
   sheetTranslateY.value = next
@@ -1211,13 +1210,23 @@ const onDragEnd = () => {
   if (!isDragging.value) return
   isDragging.value = false
 
-  // 스냅 기능: 120px에 가까우면 120으로, 아니면 가장 가까운 위치로
-  if (sheetTranslateY.value < 60) {
-    sheetTranslateY.value = 0
-  } else if (sheetTranslateY.value < (collapsedOffset.value / 2)) {
-    sheetTranslateY.value = 120
+  // 스냅 기능: 모바일과 데스크톱 다르게 처리
+  if (isMobile.value) {
+    // 모바일: 60px (올림), 350px (내림)
+    if (sheetTranslateY.value < (maxUpOffset.value + collapsedOffset.value) / 2) {
+      sheetTranslateY.value = maxUpOffset.value
+    } else {
+      sheetTranslateY.value = collapsedOffset.value
+    }
   } else {
-    sheetTranslateY.value = collapsedOffset.value
+    // 데스크톱: 120px (올림), 500px (내림)
+    if (sheetTranslateY.value < 60) {
+      sheetTranslateY.value = 0
+    } else if (sheetTranslateY.value < (collapsedOffset.value / 2)) {
+      sheetTranslateY.value = maxUpOffset.value
+    } else {
+      sheetTranslateY.value = collapsedOffset.value
+    }
   }
 }
 
