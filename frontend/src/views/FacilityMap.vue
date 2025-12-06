@@ -84,22 +84,29 @@
 
         <!-- 시설 상세정보 -->
         <div v-else class="facility-detail">
-          <div class="facility-header">
-            <button class="back-to-list" @click="selectedFacility = null">← 목록으로</button>
-            <button class="favorite-btn" @click="toggleFavorite(selectedFacility.id)">
-              {{ isFavorite(selectedFacility.id) ? '★' : '☆' }}
+          <div class="facility-main">
+            <div class="facility-info">
+              <div class="facility-name">{{ selectedFacility.name }}</div>
+              <div class="facility-addr">{{ selectedFacility.addr }}</div>
+              <div v-if="selectedFacility.gu" class="facility-gu">{{ selectedFacility.gu }}</div>
+              <div v-if="selectedFacility.category" class="facility-category">{{ selectedFacility.category }}</div>
+            </div>
+
+            <button
+              class="star"
+              :class="{ active: isFavorite(selectedFacility.id) }"
+              @click="toggleFavorite(selectedFacility.id, selectedFacility)"
+            >
+              ★
             </button>
           </div>
-          
-          <div class="facility-main">
-            <h2 class="facility-name">{{ selectedFacility.name }}</h2>
-            <p class="facility-address">{{ selectedFacility.addr }}</p>
-            <p v-if="selectedFacility.category" class="facility-category">{{ selectedFacility.category }}</p>
-            <p v-if="selectedFacility.tel" class="facility-tel">📞 {{ selectedFacility.tel }}</p>
-            <p v-if="selectedFacility.homepage" class="facility-homepage">
-              <a :href="selectedFacility.homepage" target="_blank">🌐 홈페이지</a>
-            </p>
+
+          <div v-if="selectedFacility.tel" class="facility-extra">
+            <div class="extra-label">전화</div>
+            <div class="extra-value">{{ selectedFacility.tel }}</div>
           </div>
+
+          <button class="btn-close" @click="selectedFacility = null">닫기</button>
         </div>
       </div>
     </div>
