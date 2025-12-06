@@ -1,0 +1,16 @@
+[phases.setup]
+nixPkgs = ["nodejs-22_x"]
+
+[phases.install]
+cmds = [
+  "npm ci"
+]
+
+[phases.build]
+cmds = [
+  "npm run generate || true"
+]
+
+[start]
+cmd = "npm start"
+
