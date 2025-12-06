@@ -85,29 +85,6 @@
         <!-- 시설 상세정보 -->
         <div v-else class="facility-detail">
           <div class="facility-main">
-            await loadAllFacilities()
-
-            // GPS 위치 먼저 가져오기
-            let initialLat = 37.5665
-            let initialLng = 126.978
-
-            if (navigator.geolocation) {
-              navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                  initialLat = pos.coords.latitude
-                  initialLng = pos.coords.longitude
-                  userLocation.value = { lat: initialLat, lng: initialLng }
-                  console.log(`✅ GPS 위치 획득: ${initialLat}, ${initialLng}`)
-                },
-                (err) => {
-                  console.warn('❌ GPS 조회 실패, 기본값(서울)으로 설정:', err.message)
-                },
-                { enableHighAccuracy: true, timeout: 5000 }
-              )
-            }
-
-            // Kakao Maps API가 완전히 로드될 때까지 대기
-            const waitForKakao = setInterval(() => {
               if (window.kakao && window.kakao.maps) {
                 clearInterval(waitForKakao)
                 // 지도 초기화
