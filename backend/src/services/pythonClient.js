@@ -28,7 +28,7 @@ export async function callPython(path, payload = null) {
     return res.data;
   } catch (err) {
     const detail = err.response?.data || err.message;
-    console.error("Python Server Error:", detail);
+    console.error("Python Server Error:", { url: `${PYTHON_BASE_URL}${path}` }, detail);
     return { error: `Python 서버 호출 실패: ${detail}` };
   }
 }
