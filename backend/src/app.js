@@ -21,15 +21,15 @@ import errorHandler from "./middleware/errorHandler.js";
 
 const app = express();
 
-app.use('/api/facilities', facilitiesRouter)
-app.use(cors());
-app.use(express.json());
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const publicDir = path.resolve(__dirname, "../public");
 
+app.use(cors());
+app.use(express.json());
 app.use(express.static(publicDir));
+
+app.use('/api/facilities', facilitiesRouter)
 
 app.use("/auth", authRoutes);
 app.use("/api/user", userRouter);
