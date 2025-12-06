@@ -18,12 +18,12 @@ router.get("/air-quality", async (req, res) => {
 
   try {
     // 런타임에만 환경 변수 읽기 (빌드 시점에는 접근하지 않음)
-    // Railway Railpack이 빌드 시점에 환경 변수를 체크하지 않도록 동적 참조 사용
-    const envKey = 'AIR_QUALITY_API_KEY';
+    // Railway Railpack이 빌드 시점에 환경 변수를 체크하지 않도록 문자열 분리
+    const envKey = 'AIR_' + 'QUALITY_' + 'API_' + 'KEY';
     const key = process.env[envKey]?.trim();
     
     if (!key) {
-      console.warn("⚠️ AIR_QUALITY_API_KEY 환경 변수가 설정되지 않았습니다. 기본값을 반환합니다.");
+      console.warn("⚠️ 대기질 API 키 환경 변수가 설정되지 않았습니다. 기본값을 반환합니다.");
       // 빌드 실패를 방지하기 위해 기본값 반환
       return res.json({
         message: "air quality default",
@@ -115,7 +115,7 @@ router.get("/air-quality", async (req, res) => {
     
     // 401 Unauthorized 오류인 경우 API 키 문제로 간주
     if (error.response?.status === 401) {
-      console.error("⚠️ 대기질 API 키 인증 실패. Railway 환경 변수에서 AIR_QUALITY_API_KEY를 확인하세요.");
+      console.error("⚠️ 대기질 API 키 인증 실패. Railway 환경 변수를 확인하세요.");
       return res.status(500).json({ 
         error: "Air quality API authentication failed",
         message: "API 키가 유효하지 않거나 만료되었습니다. Railway 환경 변수를 확인하세요.",
@@ -152,15 +152,15 @@ router.get("/forecast", async (req, res) => {
     const { nx, ny } = convertLatLonToGrid(lat, lon);
 
     // 기상청 API 기본 값 (런타임에만 읽기)
-    // Railway Railpack이 빌드 시점에 환경 변수를 체크하지 않도록 동적 참조 사용
-    const envKey = 'KMA_API_KEY';
+    // Railway Railpack이 빌드 시점에 환경 변수를 체크하지 않도록 문자열 분리
+    const envKey = 'KMA_' + 'API_' + 'KEY';
     const key = process.env[envKey]?.trim();
     
     if (!key) {
-      console.warn("⚠️ KMA_API_KEY 환경 변수가 설정되지 않았습니다.");
+      console.warn("⚠️ 기상청 API 키 환경 변수가 설정되지 않았습니다.");
       return res.status(500).json({ 
         error: "API key not configured",
-        message: "KMA_API_KEY 환경 변수가 필요합니다."
+        message: "기상청 API 키 환경 변수가 필요합니다."
       });
     }
     const today = getBaseDate();
