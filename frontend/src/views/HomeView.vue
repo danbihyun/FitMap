@@ -478,7 +478,7 @@
   <!-- 화면 가운데 고정 (PC 미리보기용) -->
   <div class="min-w-[320px] min-h-screen flex justify-center items-center bg-[#89D5C9]">
     <!-- 실제 앱 화면 -->
-    <div class="relative w-full max-w-[393px] h-[852px] bg-[#89D5C9] overflow-hidden">
+    <div class="relative w-full max-w-[430px] h-[852px] bg-[#89D5C9] overflow-hidden">
       <!-- 지도 플로팅 버튼 -->
       <button @click="goToMap" class="map-btn" type="button" aria-label="지도 보기">
         <img src="@/assets/map.png" alt="map" />
@@ -556,7 +556,7 @@
       <!-- ====================================================== -->
       <!-- ========== 2. 바텀 시트 (스크롤 업/다운 패널) ========== -->
       <div
-        class="absolute left-1/2 bottom-0 w-full max-w-[430px] h-[602px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10"
+        class="absolute left-1/2 bottom-0 w-full max-w-[430px] h-[650px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10"
         :class="{ 'transition-transform duration-300 ease-out': !isDragging }"
         :style="{
           transform: `translate(-50%, ${sheetTranslateY}px)`,
