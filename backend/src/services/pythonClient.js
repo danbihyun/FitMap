@@ -6,6 +6,8 @@ dotenv.config();
 // .env 에 PYTHON_BASE_URL 이 없으면 기본값으로 로컬 FastAPI 주소 사용
 const PYTHON_BASE_URL = process.env.PYTHON_BASE_URL || "http://localhost:8000";
 
+console.log("🔍 PYTHON_BASE_URL 환경변수:", JSON.stringify(process.env.PYTHON_BASE_URL));
+
 export async function callPython(path, payload = null) {
   try {
     if (!PYTHON_BASE_URL) {
