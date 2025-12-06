@@ -148,83 +148,140 @@ async function onSelect(btn) {
   /* 3. 노래 추천 → 운동 종류 선택 */
   if (btn.id === 3 && !btn.type) {
     await addMessage("노래 추천해줘", "user");
-    const res = await axios.get("/api/music/types");
+    try {
+      const res = await axios.get("/api/music/types");
 
-    await addMessage("운동 종류를 골라주세요.", "bot");
+      await addMessage("운동 종류를 골라주세요.", "bot");
 
-    currentButtons.value = res.data.types.map((t) => ({
-      label: LABEL_KR[t.key] || t.label,  // 한국어 표시
-      category: t.key,                     // 서버로 보낼 key (영어)
-      type: "music-type",
-    }));
+      const types = res.data?.types || [];
+      currentButtons.value = types.map((t) => ({
+        label: LABEL_KR[t.key] || t.label,
+        category: t.key,
+        type: "music-type",
+      }));
+
+      if (currentButtons.value.length === 0) {
+        console.warn('Music types API: types가 비어있습니다.', res.data);
+        addMessage('지금은 음악 종류를 불러올 수 없습니다.', 'bot');
+      }
+    } catch (error) {
+      console.error('Music types 오류:', error);
+      addMessage('음악 종류를 불러올 수 없습니다.', 'bot');
+      currentButtons.value = [];
+    }
     return;
   }
 
   /* 운동 리스트 → 부위별 */
   if (btn.id === "body" || btn.label === "부위별") {
     await addMessage("부위별", "user");
-    const res = await axios.get("/api/exercise/body-parts");
-    await addMessage("어느 부위를 보고 싶나요?", "bot");
-    currentButtons.value = res.data.parts.map((p) => ({
-      label: p,
-      type: "exercise-part",
-    }));
+    try {
+      const res = await axios.get("/api/exercise/body-parts");
+      await addMessage("어느 부위를 보고 싶나요?", "bot");
+      const parts = res.data?.parts || [];
+      currentButtons.value = parts.map((p) => ({
+        label: p,
+        type: "exercise-part",
+      }));
+      if (currentButtons.value.length === 0) {
+        console.warn('Exercise body-parts API: parts가 비어있습니다.', res.data);
+        addMessage('지금은 부위를 불러올 수 없습니다.', 'bot');
+      }
+    } catch (error) {
+      console.error('Exercise body-parts 오류:', error);
+      addMessage('부위를 불러올 수 없습니다.', 'bot');
+      currentButtons.value = [];
+    }
     return;
   }
 
   /* 운동 리스트 → 카테고리별 */
   if (btn.id === "category" || btn.label === "카테고리별") {
     await addMessage("카테고리별", "user");
-    const res = await axios.get("/api/exercise/categories");
-    await addMessage("어떤 종류를 볼까요?", "bot");
-    currentButtons.value = res.data.categories.map((c) => ({
-      label: c,
-      type: "exercise-category",
-    }));
+    try {
+      const res = await axios.get("/api/exercise/categories");
+      await addMessage("어떤 종류를 볼까요?", "bot");
+      const categories = res.data?.categories || [];
+      currentButtons.value = categories.map((c) => ({
+        label: c,
+        type: "exercise-category",
+      }));
+      if (currentButtons.value.length === 0) {
+        console.warn('Exercise categories API: categories가 비어있습니다.', res.data);
+        addMessage('지금은 카테고리를 불러올 수 없습니다.', 'bot');
+      }
+    } catch (error) {
+      console.error('Exercise categories 오류:', error);
+      addMessage('카테고리를 불러올 수 없습니다.', 'bot');
+      currentButtons.value = [];
+    }
     return;
   }
 
   /* 운동 → 부위 선택 */
   if (btn.type === "exercise-part") {
-    const res = await axios.get("/api/exercise/by-body", {
-      params: { part: btn.label },
-    });
+    try {
+      const res = await axios.get("/api/exercise/by-body", {
+        params: { part: btn.label },
+      });
 
-    await addMessage(`${btn.label} 운동 보여줘`, "user");
-    await addMessage(`${btn.label} 관련 운동들이에요.`, "bot");
+      await addMessage(`${btn.label} 운동 보여줘`, "user");
+      await addMessage(`${btn.label} 관련 운동들이에요.`, "bot");
 
-    currentButtons.value = res.data.items.map((i) => ({
-      label: i.name,
-      type: "exercise-detail",
-    }));
+      const items = res.data?.items || [];
+      currentButtons.value = items.map((i) => ({
+        label: i.name,
+        type: "exercise-detail",
+      }));
+      if (currentButtons.value.length === 0) {
+        console.warn('Exercise by-body API: items가 비어있습니다.', res.data);
+        addMessage('지금은 운동 목록을 불러올 수 없습니다.', 'bot');
+      }
+    } catch (error) {
+      console.error('Exercise by-body 오류:', error);
+      addMessage('운동 목록을 불러올 수 없습니다.', 'bot');
+      currentButtons.value = [];
+    }
     return;
   }
 
   /* 운동 → 카테고리 선택 */
   if (btn.type === "exercise-category") {
-    const res = await axios.get("/api/exercise/by-category", {
-      params: { category: btn.label },
-    });
+    try {
+      const res = await axios.get("/api/exercise/by-category", {
+        params: { category: btn.label },
+      });
 
-    await addMessage(`${btn.label} 운동 보여줘`, "user");
-    await addMessage(`${btn.label} 관련 운동입니다.`, "bot");
+      await addMessage(`${btn.label} 운동 보여줘`, "user");
+      await addMessage(`${btn.label} 관련 운동입니다.`, "bot");
 
-    currentButtons.value = res.data.items.map((i) => ({
-      label: i.name,
-      type: "exercise-detail",
-    }));
+      const items = res.data?.items || [];
+      currentButtons.value = items.map((i) => ({
+        label: i.name,
+        type: "exercise-detail",
+      }));
+      if (currentButtons.value.length === 0) {
+        console.warn('Exercise by-category API: items가 비어있습니다.', res.data);
+        addMessage('지금은 운동 목록을 불러올 수 없습니다.', 'bot');
+      }
+    } catch (error) {
+      console.error('Exercise by-category 오류:', error);
+      addMessage('운동 목록을 불러올 수 없습니다.', 'bot');
+      currentButtons.value = [];
+    }
     return;
   }
 
   /* 운동 상세 */
   if (btn.type === "exercise-detail") {
-    const res = await axios.get("/api/exercise/detail", {
-      params: { name: btn.label },
-    });
+    try {
+      const res = await axios.get("/api/exercise/detail", {
+        params: { name: btn.label },
+      });
 
-    const d = res.data;
+      const d = res.data || {};
 
-    const text = `
+      const text = `
 📌 ${d.name}
 
 🫀 부위: ${d.muscle_group}
@@ -237,36 +294,53 @@ async function onSelect(btn) {
 ${d.description}
     `.trim();
 
-    await addMessage(text, "bot");
-    currentButtons.value = [{ label: "🏠 메인", id: "home" }];
+      await addMessage(text, "bot");
+      currentButtons.value = [{ label: "🏠 메인", id: "home" }];
+    } catch (error) {
+      console.error('Exercise detail 오류:', error);
+      addMessage('운동 상세 정보를 불러올 수 없습니다.', 'bot');
+      currentButtons.value = [{ label: "🏠 메인", id: "home" }];
+    }
     return;
   }
 
   /* 스트레칭 → 부위 선택 */
   if (btn.type === "stretch-part") {
-    const res = await axios.get("/api/stretch/by-body", {
-      params: { part: btn.label },
-    });
+    try {
+      const res = await axios.get("/api/stretch/by-body", {
+        params: { part: btn.label },
+      });
 
-    await addMessage(`${btn.label} 스트레칭 보여줘`, "user");
-    await addMessage(`${btn.label} 스트레칭 목록입니다.`, "bot");
+      await addMessage(`${btn.label} 스트레칭 보여줘`, "user");
+      await addMessage(`${btn.label} 스트레칭 목록입니다.`, "bot");
 
-    currentButtons.value = res.data.items.map((i) => ({
-      label: i.name,
-      type: "stretch-detail",
-    }));
+      const items = res.data?.items || [];
+      currentButtons.value = items.map((i) => ({
+        label: i.name,
+        type: "stretch-detail",
+      }));
+      if (currentButtons.value.length === 0) {
+        console.warn('Stretch by-body API: items가 비어있습니다.', res.data);
+        addMessage('지금은 스트레칭 목록을 불러올 수 없습니다.', 'bot');
+      }
+    } catch (error) {
+      console.error('Stretch by-body 오류:', error);
+      addMessage('스트레칭 목록을 불러올 수 없습니다.', 'bot');
+      currentButtons.value = [];
+    }
     return;
   }
 
   /* 스트레칭 상세 */
   if (btn.type === "stretch-detail") {
-    const res = await axios.get("/api/stretch/detail", {
-      params: { name: btn.label },
-    });
+    try {
+      const res = await axios.get("/api/stretch/detail", {
+        params: { name: btn.label },
+      });
 
-    const s = res.data;
+      const s = res.data || {};
 
-    const text = `
+      const text = `
 📌 ${s.name}
 
 🫀 부위: ${s.muscle_group}
@@ -276,24 +350,40 @@ ${d.description}
 ${s.description}
     `.trim();
 
-    await addMessage(text, "bot");
-    currentButtons.value = [{ label: "🏠 메인", id: "home" }];
+      await addMessage(text, "bot");
+      currentButtons.value = [{ label: "🏠 메인", id: "home" }];
+    } catch (error) {
+      console.error('Stretch detail 오류:', error);
+      addMessage('스트레칭 상세 정보를 불러올 수 없습니다.', 'bot');
+      currentButtons.value = [{ label: "🏠 메인", id: "home" }];
+    }
     return;
   }
 
   /* 음악 → 분위기 선택 */
   if (btn.type === "music-type") {
-    const res = await axios.get("/api/music/moods");
+    try {
+      const res = await axios.get("/api/music/moods");
 
-    await addMessage(`${LABEL_KR[btn.category]} 음악`, "user");
-    await addMessage("분위기를 골라주세요!", "bot");
+      await addMessage(`${LABEL_KR[btn.category]} 음악`, "user");
+      await addMessage("분위기를 골라주세요!", "bot");
 
-    currentButtons.value = res.data.moods.map((m) => ({
-      label: LABEL_KR[m.key] || m.label, // 화면 표시
-      category: btn.category,           // 영어 유지
-      mood: m.key,                      // 영어 유지
-      type: "music-mood",
-    }));
+      const moods = res.data?.moods || [];
+      currentButtons.value = moods.map((m) => ({
+        label: LABEL_KR[m.key] || m.label,
+        category: btn.category,
+        mood: m.key,
+        type: "music-mood",
+      }));
+      if (currentButtons.value.length === 0) {
+        console.warn('Music moods API: moods가 비어있습니다.', res.data);
+        addMessage('지금은 분위기를 불러올 수 없습니다.', 'bot');
+      }
+    } catch (error) {
+      console.error('Music moods 오류:', error);
+      addMessage('분위기를 불러올 수 없습니다.', 'bot');
+      currentButtons.value = [];
+    }
     return;
   }
 
@@ -303,17 +393,22 @@ ${s.description}
       `${LABEL_KR[btn.category]} · ${LABEL_KR[btn.mood]} 음악 추천해줘`,
       "user"
     );
+    try {
+      const res = await axios.post("/api/music/recommend", {
+        category: btn.category,
+        mood: btn.mood,
+      });
 
-    const res = await axios.post("/api/music/recommend", {
-      category: btn.category,
-      mood: btn.mood,
-    });
+      const tracks = res.data?.tracks || [];
+      const txt = tracks.map((t) => `• ${t.title} — ${t.artist}`).join("\n");
+      await addMessage("추천 음악이에요:\n\n" + (txt || '추천 결과가 없습니다.'), "bot");
 
-    const tracks = res.data.tracks || [];
-    const txt = tracks.map((t) => `• ${t.title} — ${t.artist}`).join("\n");
-    await addMessage("추천 음악이에요:\n\n" + txt, "bot");
-
-    currentButtons.value = [{ label: "🏠 메인", id: "home" }];
+      currentButtons.value = [{ label: "🏠 메인", id: "home" }];
+    } catch (error) {
+      console.error('Music recommend 오류:', error);
+      addMessage('음악을 추천할 수 없습니다.', 'bot');
+      currentButtons.value = [{ label: "🏠 메인", id: "home" }];
+    }
     return;
   }
 
