@@ -254,7 +254,7 @@
 .kcal-icon {
   position: absolute;
   left: 30px;
-  top: 496px;
+  top: 460px;
   width: auto;
   height: auto;
 
@@ -264,7 +264,7 @@
 .kcal-label {
   position: absolute;
   left: 78px;
-  top: 506px;
+  top: 470px;
 
   font-weight: 500;
   font-size: 18px;
@@ -276,7 +276,7 @@
 .kcal-value {
   position: absolute;
   right: 30px;
-  top: 490px;
+  top: 454px;
 
   width: 180px;
   height: 48px;
@@ -553,7 +553,7 @@
       <!-- ====================================================== -->
       <!-- ========== 2. 바텀 시트 (스크롤 업/다운 패널) ========== -->
       <div
-        class="absolute left-1/2 bottom-0 w-full max-w-[430px] h-[650px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10 overflow-hidden flex flex-col"
+        class="absolute left-1/2 bottom-0 w-full max-w-[430px] h-[700px] -translate-x-1/2 rounded-t-[20px] shadow-[0_-1px_9px_rgba(0,0,0,0.25)] z-10 overflow-hidden flex flex-col"
         :class="{ 'transition-transform duration-300 ease-out': !isDragging }"
         :style="{
           transform: `translate(-50%, ${sheetTranslateY}px)`,
@@ -574,7 +574,7 @@
         />
 
         <!-- 스크롤 가능한 콘텐츠 영역 -->
-        <div class="overflow-y-auto flex-1" @mousedown="onDragStart" @touchstart="onDragStart">
+        <div class="overflow-y-auto flex-1" @mousedown="onDragStart" @touchstart="onDragStart" style="-webkit-overflow-scrolling: touch;">
           <!-- 🔹 여기에 추가! (바텀시트 펼침 기준 위에서 174px) -->
           <div
             class="w-[353px] h-[0px] mx-auto border border-[#D0EDE8]"
