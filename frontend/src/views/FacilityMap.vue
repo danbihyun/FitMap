@@ -37,7 +37,6 @@
               <span v-if="suggestion.address && suggestion.address !== suggestion.name" class="suggestion-address">{{ suggestion.address }}</span>
             </div>
           </div>
-          </div>
         </div>
 
         <!-- 메뉴 버튼 (토글: 목록보기/지도보기) -->
@@ -87,6 +86,9 @@
         <div v-else class="facility-detail">
           <div class="facility-main">
           </div>
+        </div>
+      </div>
+    </div>
 
     <!-- 하단 네비게이션 제거 (지도 전용 화면) -->
   </div>
