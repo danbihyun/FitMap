@@ -380,12 +380,13 @@ function getKakaoMarkerImage() {
 
 async function loadAllFacilities() {
   try {
-    const res = await fetch('/api/facilities/all')
-    const data = await res.json()
-    allFacilities.value = data.facilities || []
-    console.log(`✅ ${allFacilities.value.length}개 시설 로드됨`)
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+    const res = await fetch(`${apiUrl}/api/facilities/all`);
+    const data = await res.json();
+    allFacilities.value = data.facilities || [];
+    console.log(`✅ ${allFacilities.value.length}개 시설 로드됨`);
   } catch (err) {
-    console.error('❌ 시설 데이터 로드 오류:', err)
+    console.error('❌ 시설 데이터 로드 오류:', err);
   }
 }
 

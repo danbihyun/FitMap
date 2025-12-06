@@ -601,8 +601,8 @@
               <div
                 class="relative flex-shrink-0 min-w-[80px] min-h-[80px] max-[360px]:min-w-[70px] max-[360px]:min-h-[70px] max-[340px]:min-w-[60px] max-[340px]:min-h-[60px]"
               >
-                <img :src="`/src/assets/icons/weather/${getWeatherIconBack(weatherIcon)}`" class="icon-back" @error="handleImageError" />
-                <img :src="`/src/assets/icons/weather/${weatherIcon}.svg`" class="icon-front" @error="handleImageError" />
+                <img :src="`/images/weather/${getWeatherIconBack(weatherIcon)}`" class="icon-back" @error="handleImageError" />
+                <img :src="`/images/weather/${weatherIcon}.svg`" class="icon-front" @error="handleImageError" />
               </div>
 
               <!-- 아이콘 ↔ 온도 여백 -->
