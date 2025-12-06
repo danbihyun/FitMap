@@ -47,7 +47,12 @@ app.use("/api/recommend", recommendRouter);
 // 추천 갱신 스케줄러 시작 (매일 새벽 3시 자동 실행)
 startScheduler();
 
-app.get("/", (req, res) => {
+// SPA fallback - API 요청이 아닌 경우만 index.html 반환
+app.get("*", (req, res) => {
+  // API 요청은 제외
+  if (req.path.startsWith("/api") || req.path.startsWith("/auth") || req.path.startsWith("/weather")) {
+    return res.status(404).json({ error: "Not Found" });
+  }
   res.sendFile(path.join(publicDir, "index.html"));
 });
 
