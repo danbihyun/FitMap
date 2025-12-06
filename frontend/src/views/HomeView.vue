@@ -948,13 +948,16 @@ const loadWorkoutData = async () => {
       const goalResponse = await axios.get(`${apiUrl}/api/goal`, {
         params: {
           user_id: userId,
-          goal_date: todayDateStr.value
+          date: todayDateStr.value
         }
       })
       
-      if (goalResponse.data && goalResponse.data.length > 0) {
-        goalExerciseTime.value = goalResponse.data[0].target_min || 60
+      if (goalResponse.data) {
+        goalExerciseTime.value = goalResponse.data.target_min || 60
         console.log('HomeView - 목표 운동 시간:', goalExerciseTime.value)
+      } else {
+        goalExerciseTime.value = 60
+        console.log('HomeView - 목표 없음, 기본값(60분) 사용')
       }
     } catch (goalError) {
       console.warn('목표 운동 시간 로드 실패, 기본값(60분) 사용:', goalError)
