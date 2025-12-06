@@ -69,6 +69,7 @@ const messages = ref([]);
 const currentButtons = ref([]);
 const messagesRef = ref(null);
 const toArray = (val) => (Array.isArray(val) ? val : []); // 배열이 아니면 빈 배열
+const logApi = (label, data) => console.info(`[CHATBOT] ${label}:`, data);
 const todayLabel = computed(() => {
   const now = new Date();
   const yy = now.getFullYear();
@@ -88,6 +89,7 @@ const addMessage = async (text, sender = "bot") => {
 async function loadRootMenu() {
   try {
     const res = await axios.get("/api/chat/start");
+    logApi('chat/start', res.data);
     addMessage(res.data?.message || '안녕하세요!', "bot");
     const options = toArray(res.data?.options);
     if (options.length) {
@@ -114,6 +116,7 @@ async function onSelect(btn) {
     await addMessage("운동 리스트", "user");
     try {
       const res = await axios.get("/api/exercise/menu");
+      logApi('exercise/menu', res.data);
       await addMessage("두 가지 보기 방식이 있어요.", "bot");
       const options = toArray(res.data?.options);
       currentButtons.value = options.map((o) => ({
@@ -136,6 +139,7 @@ async function onSelect(btn) {
     await addMessage("스트레칭 알려줘", "user");
     try {
       const res = await axios.get("/api/stretch/body-parts");
+      logApi('stretch/body-parts', res.data);
       await addMessage("어느 부위를 풀까요?", "bot");
       const parts = toArray(res.data?.parts);
       currentButtons.value = parts.map((p) => ({
@@ -154,6 +158,7 @@ async function onSelect(btn) {
     await addMessage("노래 추천해줘", "user");
     try {
       const res = await axios.get("/api/music/types");
+      logApi('music/types', res.data);
 
       await addMessage("운동 종류를 골라주세요.", "bot");
 
@@ -181,6 +186,7 @@ async function onSelect(btn) {
     await addMessage("부위별", "user");
     try {
       const res = await axios.get("/api/exercise/body-parts");
+      logApi('exercise/body-parts', res.data);
       await addMessage("어느 부위를 보고 싶나요?", "bot");
       const parts = toArray(res.data?.parts);
       currentButtons.value = parts.map((p) => ({
@@ -204,6 +210,7 @@ async function onSelect(btn) {
     await addMessage("카테고리별", "user");
     try {
       const res = await axios.get("/api/exercise/categories");
+      logApi('exercise/categories', res.data);
       await addMessage("어떤 종류를 볼까요?", "bot");
       const categories = toArray(res.data?.categories);
       currentButtons.value = categories.map((c) => ({
@@ -228,6 +235,7 @@ async function onSelect(btn) {
       const res = await axios.get("/api/exercise/by-body", {
         params: { part: btn.label },
       });
+      logApi('exercise/by-body', res.data);
 
       await addMessage(`${btn.label} 운동 보여줘`, "user");
       await addMessage(`${btn.label} 관련 운동들이에요.`, "bot");
@@ -255,6 +263,7 @@ async function onSelect(btn) {
       const res = await axios.get("/api/exercise/by-category", {
         params: { category: btn.label },
       });
+      logApi('exercise/by-category', res.data);
 
       await addMessage(`${btn.label} 운동 보여줘`, "user");
       await addMessage(`${btn.label} 관련 운동입니다.`, "bot");
@@ -282,6 +291,7 @@ async function onSelect(btn) {
       const res = await axios.get("/api/exercise/detail", {
         params: { name: btn.label },
       });
+      logApi('exercise/detail', res.data);
 
       const d = res.data || {};
 
@@ -314,6 +324,7 @@ ${d.description}
       const res = await axios.get("/api/stretch/by-body", {
         params: { part: btn.label },
       });
+      logApi('stretch/by-body', res.data);
 
       await addMessage(`${btn.label} 스트레칭 보여줘`, "user");
       await addMessage(`${btn.label} 스트레칭 목록입니다.`, "bot");
@@ -341,6 +352,7 @@ ${d.description}
       const res = await axios.get("/api/stretch/detail", {
         params: { name: btn.label },
       });
+      logApi('stretch/detail', res.data);
 
       const s = res.data || {};
 
@@ -368,6 +380,7 @@ ${s.description}
   if (btn.type === "music-type") {
     try {
       const res = await axios.get("/api/music/moods");
+      logApi('music/moods', res.data);
 
       await addMessage(`${LABEL_KR[btn.category]} 음악`, "user");
       await addMessage("분위기를 골라주세요!", "bot");
@@ -402,6 +415,7 @@ ${s.description}
         category: btn.category,
         mood: btn.mood,
       });
+      logApi('music/recommend', res.data);
 
       const tracks = toArray(res.data?.tracks);
       const txt = tracks.map((t) => `• ${t.title} — ${t.artist}`).join("\n");
