@@ -85,12 +85,22 @@ const addMessage = async (text, sender = "bot") => {
 };
 
 async function loadRootMenu() {
-  const res = await axios.get("/api/chat/start");
-  addMessage(res.data.message, "bot");
-  currentButtons.value = res.data.options.map((o) => ({
-    label: o.label,
-    id: o.id,
-  }));
+  try {
+    const res = await axios.get("/api/chat/start");
+    addMessage(res.data.message, "bot");
+    if (res.data.options && Array.isArray(res.data.options)) {
+      currentButtons.value = res.data.options.map((o) => ({
+        label: o.label,
+        id: o.id,
+      }));
+    } else {
+      console.warn('Chat start API: options가 배열이 아닙니다.', res.data);
+      currentButtons.value = [];
+    }
+  } catch (error) {
+    console.error('loadRootMenu 오류:', error);
+    addMessage('오류가 발생했습니다. 다시 시도해주세요.', 'bot');
+  }
 }
 
 /* ---------------------------------------------------------- */
@@ -100,21 +110,38 @@ async function onSelect(btn) {
   /* 1. 운동 리스트 */
   if (btn.id === 1 && !btn.type) {
     await addMessage("운동 리스트", "user");
-    const res = await axios.get("/api/exercise/menu");
-    await addMessage("두 가지 보기 방식이 있어요.", "bot");
-    currentButtons.value = res.data.options;
+    try {
+      const res = await axios.get("/api/exercise/menu");
+      await addMessage("두 가지 보기 방식이 있어요.", "bot");
+      currentButtons.value = (res.data?.options || []).map((o) => ({
+        label: o.label || o.name,
+        id: o.id,
+        ...o
+      }));
+      if (currentButtons.value.length === 0) {
+        console.warn('Exercise menu API: options가 비어있습니다.', res.data);
+      }
+    } catch (error) {
+      console.error('Exercise menu 오류:', error);
+      addMessage('운동 리스트를 불러올 수 없습니다.', 'bot');
+    }
     return;
   }
 
   /* 2. 스트레칭 */
   if (btn.id === 2 && !btn.type) {
     await addMessage("스트레칭 알려줘", "user");
-    const res = await axios.get("/api/stretch/body-parts");
-    await addMessage("어느 부위를 풀까요?", "bot");
-    currentButtons.value = res.data.parts.map((p) => ({
-      label: p,
-      type: "stretch-part",
-    }));
+    try {
+      const res = await axios.get("/api/stretch/body-parts");
+      await addMessage("어느 부위를 풀까요?", "bot");
+      currentButtons.value = (res.data?.parts || []).map((p) => ({
+        label: p,
+        type: "stretch-part",
+      }));
+    } catch (error) {
+      console.error('Stretch body-parts 오류:', error);
+      addMessage('스트레칭 부위를 불러올 수 없습니다.', 'bot');
+    }
     return;
   }
 
