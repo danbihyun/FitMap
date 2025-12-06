@@ -84,7 +84,21 @@
 
         <!-- 시설 상세정보 -->
         <div v-else class="facility-detail">
+          <div class="facility-header">
+            <button class="back-to-list" @click="selectedFacility = null">← 목록으로</button>
+            <button class="favorite-btn" @click="toggleFavorite(selectedFacility.id)">
+              {{ isFavorite(selectedFacility.id) ? '★' : '☆' }}
+            </button>
+          </div>
+          
           <div class="facility-main">
+            <h2 class="facility-name">{{ selectedFacility.name }}</h2>
+            <p class="facility-address">{{ selectedFacility.addr }}</p>
+            <p v-if="selectedFacility.category" class="facility-category">{{ selectedFacility.category }}</p>
+            <p v-if="selectedFacility.tel" class="facility-tel">📞 {{ selectedFacility.tel }}</p>
+            <p v-if="selectedFacility.homepage" class="facility-homepage">
+              <a :href="selectedFacility.homepage" target="_blank">🌐 홈페이지</a>
+            </p>
           </div>
         </div>
       </div>
