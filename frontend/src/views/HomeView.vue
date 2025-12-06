@@ -536,7 +536,7 @@
         <p class="today-date">{{ todayLabel }}</p>
         <img src="@/assets/icons/calendar_info/goal_excer.svg" alt="goal icon" class="goal-icon" />
         <p class="goal-text">목표 운동 시간</p>
-        <p class="goal-time">60분</p>
+        <p class="goal-time">{{ goalExerciseTime }}분</p>
 
         <div class="goal-divider"></div>
 
@@ -833,6 +833,7 @@ const weekDates = computed(() => {
 // 운동 데이터
 const totalExerciseTime = ref(0)
 const totalCalories = ref(0)
+const goalExerciseTime = ref(60) // 목표 운동 시간 (기본값: 60분)
 
 // 날씨 데이터 (공기질 제거)
 const weatherData = ref({
@@ -939,6 +940,25 @@ const loadWorkoutData = async () => {
       console.log('HomeView - 운동 기록이 없습니다')
       totalExerciseTime.value = 0
       totalCalories.value = 0
+    }
+    
+    // 목표 운동 시간 로드
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+      const goalResponse = await axios.get(`${apiUrl}/api/goal`, {
+        params: {
+          user_id: userId,
+          goal_date: todayDateStr.value
+        }
+      })
+      
+      if (goalResponse.data && goalResponse.data.length > 0) {
+        goalExerciseTime.value = goalResponse.data[0].target_min || 60
+        console.log('HomeView - 목표 운동 시간:', goalExerciseTime.value)
+      }
+    } catch (goalError) {
+      console.warn('목표 운동 시간 로드 실패, 기본값(60분) 사용:', goalError)
+      goalExerciseTime.value = 60
     }
   } catch (error) {
     console.error('운동 데이터 로드 오류:', error)
@@ -1200,6 +1220,23 @@ const onDragEnd = () => {
   sheetTranslateY.value = sheetTranslateY.value < half ? 0 : collapsedOffset
 }
 
+// 캘린더에서 목표 운동 시간이 수정되었을 때 처리
+const onGoalUpdated = (event) => {
+  const goalUpdated = localStorage.getItem('goalUpdated')
+  if (goalUpdated) {
+    try {
+      const data = JSON.parse(goalUpdated)
+      // 오늘 날짜의 목표가 수정된 경우만 반영
+      if (data.date === todayDateStr.value) {
+        goalExerciseTime.value = data.targetMin
+        console.log('HomeView - 목표 운동 시간 업데이트:', goalExerciseTime.value)
+      }
+    } catch (e) {
+      console.warn('목표 업데이트 파싱 오류:', e)
+    }
+  }
+}
+
 // PC / 터치패드 휠 스크롤로도 열고 닫기
 let lastWheelAt = 0
 
@@ -1227,6 +1264,9 @@ onMounted(() => {
   window.addEventListener('mouseup', onDragEnd)
   window.addEventListener('touchmove', onDragMove, { passive: false })
   window.addEventListener('touchend', onDragEnd)
+  
+  // 캘린더에서 목표 운동 시간 수정 시 감지
+  window.addEventListener('storage', onGoalUpdated)
 })
 
 onUnmounted(() => {
@@ -1234,6 +1274,7 @@ onUnmounted(() => {
   window.removeEventListener('mouseup', onDragEnd)
   window.removeEventListener('touchmove', onDragMove)
   window.removeEventListener('touchend', onDragEnd)
+  window.removeEventListener('storage', onGoalUpdated)
 })
 
 // 운동추천 카드 가로스크롤 ---------------------------------

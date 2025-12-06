@@ -691,6 +691,17 @@ export default {
             }
 
             goals.value = { ...goals.value, [date]: v };
+            
+            // HomeView에 알림 (localStorage 사용)
+            localStorage.setItem('goalUpdated', JSON.stringify({
+                date: date,
+                targetMin: v,
+                timestamp: Date.now()
+            }));
+            
+            // 창에 storage 이벤트 발생
+            window.dispatchEvent(new Event('storage'));
+            
             showGoalModal.value = false;
         };
 
