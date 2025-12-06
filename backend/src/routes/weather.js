@@ -21,6 +21,14 @@ router.get("/air-quality", async (req, res) => {
   try {
     const key = process.env.AIR_QUALITY_API_KEY;
     
+    if (!key) {
+      console.error("AIR_QUALITY_API_KEY 환경 변수가 설정되지 않았습니다.");
+      return res.status(500).json({ 
+        error: "API key not configured",
+        message: "AIR_QUALITY_API_KEY 환경 변수가 필요합니다."
+      });
+    }
+    
     // 카카오 API로 주소 가져오기
     const KAKAO_KEY = "e0e699d451a1354fe49775ae1bd795f8";
     let stationName = "대명동"; // 기본값

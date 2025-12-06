@@ -882,12 +882,9 @@ const getWeatherIcon = (code) => {
   return iconMap[code] || '1'
 }
 
-// 아이콘 뒤 파일명 가져오기 (1은 -back, 나머지는 -뒤)
+// 아이콘 뒤 파일명 가져오기 (모두 -back으로 통일)
 const getWeatherIconBack = (iconName) => {
-  if (iconName === '1') {
-    return `${iconName}-back.svg`
-  }
-  return `${iconName}-뒤.svg`
+  return `${iconName}-back.svg`
 }
 
 const weatherIcon = computed(() => getWeatherIcon(weatherData.value.skyCode))

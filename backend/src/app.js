@@ -58,6 +58,7 @@ app.get('*', (req, res, next) => {
   // 정적 파일 요청은 건너뜀
   if (req.path.startsWith('/assets/') || 
       req.path.startsWith('/images/') || 
+      req.path.startsWith('/src/') ||
       req.path.includes('.')) {
     return next();
   }

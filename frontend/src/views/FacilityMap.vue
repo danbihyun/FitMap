@@ -668,28 +668,59 @@ onMounted(async () => {
     )
   }
 
-  // 지도 초기화 (GPS 대기 중이어도 진행)
-  setTimeout(() => {
-    map.value = new kakao.maps.Map(mapContainer.value, {
-      center: new kakao.maps.LatLng(initialLat, initialLng),
-      level: 5,
-      draggable: true,
-      scrollwheel: true,
-    })
+  // 지도 초기화 (카카오맵 스크립트 로드 대기)
+  const initMap = () => {
+    if (typeof kakao === 'undefined' || !kakao.maps) {
+      console.warn('카카오맵 스크립트 로딩 중... 재시도합니다.')
+      setTimeout(initMap, 100)
+      return
+    }
 
-    kakao.maps.event.addListener(map.value, 'idle', () => {
+    try {
+      map.value = new kakao.maps.Map(mapContainer.value, {
+        center: new kakao.maps.LatLng(initialLat, initialLng),
+        level: 5,
+        draggable: true,
+        scrollwheel: true,
+      })
+
+      kakao.maps.event.addListener(map.value, 'idle', () => {
+        updateVisibleFacilities()
+        searchGymsAroundCenter()
+      })
+
+      kakao.maps.event.addListener(map.value, 'click', onMapClick)
+
+      kakao.maps.event.addListener(map.value, 'dragend', () => {
+        updateVisibleFacilities()
+      })
+
       updateVisibleFacilities()
-      searchGymsAroundCenter()
-    })
+    } catch (error) {
+      console.error('지도 초기화 실패:', error)
+      // 재시도
+      setTimeout(initMap, 200)
+    }
+  }
 
-    kakao.maps.event.addListener(map.value, 'click', onMapClick)
-
-    kakao.maps.event.addListener(map.value, 'dragend', () => {
-      updateVisibleFacilities()
-    })
-
-    updateVisibleFacilities()
-  }, 100)
+  // 카카오맵 스크립트가 이미 로드되어 있으면 즉시 초기화, 아니면 대기
+  if (typeof kakao !== 'undefined' && kakao.maps) {
+    initMap()
+  } else {
+    // 스크립트 로드 대기 (최대 5초)
+    let retryCount = 0
+    const maxRetries = 50
+    const checkKakao = setInterval(() => {
+      if (typeof kakao !== 'undefined' && kakao.maps) {
+        clearInterval(checkKakao)
+        initMap()
+      } else if (retryCount >= maxRetries) {
+        clearInterval(checkKakao)
+        console.error('카카오맵 스크립트 로드 실패')
+      }
+      retryCount++
+    }, 100)
+  }
   // keep loc button positioned relative to bottom-sheet
   setTimeout(updateLocBtnForSheet, 200)
   window.addEventListener('resize', updateLocBtnForSheet)
