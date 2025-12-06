@@ -53,6 +53,11 @@ app.use(express.static(publicDir, {
   }
 }));
 
+// SPA fallback - 모든 비-API 요청을 index.html로 리다이렉트
+app.get('*', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
+
 // 추천 갱신 스케줄러 시작 (매일 새벽 3시 자동 실행)
 startScheduler();
 
