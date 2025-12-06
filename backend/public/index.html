@@ -12,26 +12,28 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
     />
+    <script type="module" crossorigin src="/assets/index-Cb9_3lwA.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Bx81u_Vp.css">
   </head>
   <body>
     <div id="app"></div>
     <!-- Kakao Maps SDK - 동적 로드 (스크립트 로드 완료 후 Vue 앱 마운트) -->
     <script>
       (function() {
+        // 카카오 지도 API 키 (환경변수에서 읽음)
+        const apiKey = import.meta.env.VITE_KAKAO_MAP_KEY || '84acc9948fcdf1873b66974cabcae962';
         const script = document.createElement('script');
-        script.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=84acc9948fcdf1873b66974cabcae962&libraries=services';
-        script.async = false; // 동기 로드로 변경하여 순서 보장
+        script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${apiKey}&libraries=services`;
+        script.async = false;
         script.onload = function() {
           window.kakaoMapsLoaded = true;
           console.log('✅ 카카오맵 스크립트 로드 완료');
-          // 스크립트 로드 후 Vue 앱 마운트
           if (window.mountVueApp) {
             window.mountVueApp();
           }
         };
         script.onerror = function() {
           console.error('❌ 카카오맵 스크립트 로드 실패');
-          // 실패해도 Vue 앱은 마운트
           if (window.mountVueApp) {
             window.mountVueApp();
           }
@@ -39,7 +41,5 @@
         document.head.appendChild(script);
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-CGEuDbtc.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-mLqIAglN.css">
   </body>
 </html>

@@ -89,10 +89,6 @@
               <span class="icon">💧</span>
               <span class="text">강수량 23%</span>
             </div>
-            <div class="info-item">
-              <span class="icon">🌬️</span>
-              <span class="text">공기질 매우좋음</span>
-            </div>
           </div>
         </div>
 
