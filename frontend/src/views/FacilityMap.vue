@@ -595,9 +595,7 @@ function updateLocBtnForSheet() {
 }
 
 function goBack() {
-  // 메인화면으로 이동 (나중에 구현)
-  console.log('뒤로가기 버튼 클릭 - 메인화면으로 이동 예정')
-  // router.push('/dashboard')
+  router.push('/')
 }
 
 function onMapClick() {
