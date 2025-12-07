@@ -97,8 +97,12 @@ const handleSubmit = (e) => {
   }))
 
   // Step2로 이동 (아직 회원가입 안함)
-  // Step2로 이동 (아직 회원가입 안함)
   router.push('/signup/step2')
+}
+
+// 뒤로가기 버튼 핸들러
+const handleBack = () => {
+  router.push('/login')
 }
 
 // 다음 버튼 비활성 조건
@@ -118,7 +122,7 @@ const isNextDisabled = computed(() => {
   <div class="min-h-screen bg-[#FDFDFD] flex justify-center">
     <div class="w-full min-w-[320px] max-w-[393px] min-h-screen bg-[#FDFDFD] px-6">
       <header class="pt-8 pb-4 flex items-center gap-2">
-        <button type="button" class="w-6 h-6 flex items-center justify-center text-[#B0B0B0]">
+        <button type="button" @click="handleBack" class="w-6 h-6 flex items-center justify-center text-[#B0B0B0]">
           <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 18L9 12L15 6" />
