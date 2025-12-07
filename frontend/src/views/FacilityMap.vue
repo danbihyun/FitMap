@@ -595,7 +595,7 @@ function updateLocBtnForSheet() {
 }
 
 function goBack() {
-  router.push('/')
+  router.push('/home')
 }
 
 function onMapClick() {
